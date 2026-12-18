@@ -1,6 +1,6 @@
 {
   "_說明": "大有國小待辦事項資料檔。updated 為資料整理日期；persistUntil 為持續／待通過項目保留期限；items 每項欄位：due 到期日（YYYY-MM-DD，或 持續／待通過）、grades 適用年級陣列（原紀錄未註明年級填 null）、date 顯示日期（含星期）、tag 年級標籤、matter 事項內容、short 週曆短標題（新增待辦時一併填）、source 出處、url 出處連結（無連結填 null）。",
-  "updated": "2026-12-18",
+  "updated": "2026-12-19",
   "persistUntil": "2027-07-31",
   "items": [
     {
@@ -16,9 +16,9 @@
       "url": "https://sites.google.com/mail.dyes.tyc.edu.tw/meeting/教師午會/115學年度/2026-11月份/20261125-教師午會?authuser=1"
     },
     {
-      "due": "2026-12-17",
+      "due": "持續",
       "grades": null,
-      "date": "12/17(四)起",
+      "date": "持續（12/17起）",
       "tag": "[原紀錄未註明年級]",
       "matter": "廁所整修工程廠商進場施工，地下室停車位B03、04、16、17、21、20供廠商停車及暫放施工器具、廢棄物，提醒學生不要靠近施工圍籬 ",
       "short": "廁所整修施工",
