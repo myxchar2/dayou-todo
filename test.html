@@ -339,7 +339,7 @@
     <p>篩選：點畫面最下面一列的「全 一 二 三 四 五 六」，「全」顯示全部，「一」到「六」只顯示適用該年級的項目；全校、各班等適用各年級的項目（原紀錄未註明年級者顯示為[全校]），每個年級都會顯示。選的年級會存在這台裝置的瀏覽器裡，下次開啟自動套用上次選擇（第一次預設「全」）。</p>
     <p id="dataMeta"></p>
     <p>每項最後的 (出處)，有連結者可點按，連到原始會議紀錄頁面。每張卡片右下有「複製」按鍵（週曆短卡展開後也有），點按可複製該項完整一行（日期含星期與時間、年級標籤、完整事項、出處；[原紀錄未註明年級]複製為[全校]），方便貼到 LINE 或文件，複製成功按鍵會短暫顯示「已複製」。</p>
-    <p>新增待辦：點上方「＋新增」可加入自己的待辦（日期＋事項），存在這台裝置的瀏覽器裡，不會因待辦資料更新被清除；自訂項目標示[自訂]，卡片右下有「刪除」可移除。</p>
+    <p>新增待辦：點上方「＋新增」可加入自己的待辦（日期＋事項，時間可選填），存在這台裝置的瀏覽器裡，不會因待辦資料更新被清除；自訂項目標示[自訂]，卡片右下有「刪除」可移除。</p>
     <p>過期項目：到期日已過的項目顯示在清單最前面「已過期」段並標示「過期x天」，同時存入這台裝置，之後即使資料檔移除該項仍會顯示；勾選（完成）且過期滿7天的項目會自動清除不再顯示，沒勾選的過期項目會一直保留提醒。「持續」與「待通過」項目保留到 2027-07-31，屆期隱藏。</p>
   </div>
 </main>
@@ -353,6 +353,8 @@
     <div class="add-form">
       <label for="addDate">日期</label>
       <input type="date" id="addDate">
+      <label for="addTime">時間（可留空）</label>
+      <input type="time" id="addTime">
       <label for="addMatter">事項</label>
       <input type="text" id="addMatter" placeholder="例如：交回條給導師" maxlength="200">
       <p class="add-error" id="addError" hidden>請填日期和事項。</p>
@@ -671,16 +673,23 @@ function anchorDate(item, today){
 function displayTag(item){
   return item.tag === "[原紀錄未註明年級]" ? "[全校]" : item.tag;
 }
-/* 從日期文字取開始時間（如 08:30~10:30 取 08:30）；無明確時間回傳空字串。 */
+/* 開始時間：自訂項目存 time 欄位（"13:30"，可留空為 null）優先；
+   資料檔項目從日期文字取（如 08:30~10:30 取 08:30）；無時間回傳空字串。 */
 function startTime(item){
+  if (item.time && /^\d{2}:\d{2}$/.test(item.time)) return item.time;
   var m = item.date.match(/(\d{1,2}:\d{2})/);
   return m ? m[1] : "";
+}
+/* 自訂項目填了時間時，事項前帶時間（如「13:30 事項」）；沒填維持整天。 */
+function matterText(item){
+  var time = (item.time && /^\d{2}:\d{2}$/.test(item.time)) ? item.time + " " : "";
+  return time + item.matter.trim();
 }
 /* 複製文字：完整一行「日期（含星期與時間）[年級標籤]完整事項 (出處)」，
    如「12/22(二)08:30~10:30[二年級]走讀活動 (學校首頁行事曆)」；
    [原紀錄未註明年級] 經 displayTag 複製為[全校]。 */
 function copyLine(item){
-  return item.date + displayTag(item) + item.matter.trim() + " " + item.source;
+  return item.date + displayTag(item) + matterText(item) + " " + item.source;
 }
 function fallbackCopy(text){
   try {
@@ -725,7 +734,7 @@ function makeCard(entry, today){
   box.checked = isHidden;
   box.setAttribute("aria-label",
     (isHidden ? "取消核選，恢復顯示：" : "核選隱藏：") +
-    item.date + displayTag(item) + item.matter.trim());
+    item.date + displayTag(item) + matterText(item));
   box.addEventListener("change", function(){ setHidden(id, box.checked); });
   label.appendChild(box);
   row1.appendChild(label);
@@ -771,7 +780,7 @@ function makeCard(entry, today){
   var row2 = document.createElement("div"); row2.className = "row2";
   var t = document.createElement("span"); t.className = "tag"; t.textContent = displayTag(item);
   row2.appendChild(t);
-  item.matter.trim().split(/(https?:\/\/\S+)/g).forEach(function(part){
+  matterText(item).split(/(https?:\/\/\S+)/g).forEach(function(part){
     if (!part) return;
     if (/^https?:\/\//.test(part)){
       var link = document.createElement("a");
@@ -826,7 +835,7 @@ function makeCard(entry, today){
     delBtn.type = "button";
     delBtn.className = "delete-btn";
     delBtn.textContent = "刪除";
-    delBtn.setAttribute("aria-label", "刪除自訂待辦：" + item.date + item.matter.trim());
+    delBtn.setAttribute("aria-label", "刪除自訂待辦：" + item.date + matterText(item));
     delBtn.addEventListener("click", function(ev){
       ev.stopPropagation();
       deleteCustom(id);
@@ -1200,7 +1209,9 @@ function validItem(item){
     (item.grades === null || item.grades === undefined ||
       (typeof item.grades.length === "number" &&
         item.grades.every(function(g){ return typeof g === "number"; }))) &&
-    (item.url === null || item.url === undefined || typeof item.url === "string");
+    (item.url === null || item.url === undefined || typeof item.url === "string") &&
+    (item.time === null || item.time === undefined ||
+      (typeof item.time === "string" && /^\d{2}:\d{2}$/.test(item.time)));
 }
 function applyData(data){
   /* 資料檔格式：{ updated, persistUntil, items: [...] }；
@@ -1386,6 +1397,7 @@ function setExpandAll(all){
   var addDialog = document.getElementById("addDialog");
   var addButton = document.getElementById("addCustom");
   var addDate = document.getElementById("addDate");
+  var addTime = document.getElementById("addTime");
   var addMatter = document.getElementById("addMatter");
   var addError = document.getElementById("addError");
   function closeAddDialog(){
@@ -1394,6 +1406,7 @@ function setExpandAll(all){
   }
   addButton.addEventListener("click", function(){
     addDate.value = taipeiToday();
+    addTime.value = "";
     addMatter.value = "";
     addError.hidden = true;
     addDialog.hidden = false;
@@ -1402,13 +1415,16 @@ function setExpandAll(all){
   document.getElementById("addCancel").addEventListener("click", closeAddDialog);
   document.getElementById("addOk").addEventListener("click", function(){
     var due = addDate.value;
+    var time = addTime.value;
     var matter = addMatter.value.trim();
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(due) || !matter){
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(due) || !matter ||
+        (time && !/^\d{2}:\d{2}$/.test(time))){
       addError.hidden = false;
       return;
     }
     customItems.push({
       due: due,
+      time: time || null,
       grades: null,
       date: dayLabel(due),
       tag: "[自訂]",
@@ -1425,6 +1441,9 @@ function setExpandAll(all){
     window.scrollTo(0, 0);
   });
   addMatter.addEventListener("keydown", function(ev){
+    if (ev.key === "Enter") document.getElementById("addOk").click();
+  });
+  addTime.addEventListener("keydown", function(ev){
     if (ev.key === "Enter") document.getElementById("addOk").click();
   });
   addDialog.addEventListener("click", function(ev){
