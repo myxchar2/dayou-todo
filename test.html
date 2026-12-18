@@ -159,12 +159,18 @@
   }
   .delete-btn:focus-visible{outline:2px solid var(--soon);outline-offset:2px}
   .add-form label{display:block;font-size:15px;font-weight:700;color:var(--accent);margin:0 0 6px}
-  .add-form input{
+  .add-form input,.add-form textarea{
     width:100%;min-height:44px;margin:0 0 16px;
     border:1px solid var(--line);border-radius:10px;
     font:inherit;font-size:16px;padding:9px 12px;color:var(--ink);background:var(--surface);
   }
-  .add-form input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .add-form textarea{resize:vertical;line-height:1.5}
+  .add-form input:focus-visible,.add-form textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .add-row{display:flex;align-items:center;gap:10px}
+  .add-row label{flex:0 0 auto;margin:0 0 16px}
+  .add-row input{flex:1 1 auto;min-width:0}
+  .add-times{display:flex;gap:10px}
+  .add-times .add-field{flex:1 1 0;min-width:0}
   .add-error{color:var(--soon);font-size:14px;font-weight:700;margin:-8px 0 14px}
   .section-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin:28px 2px 12px}
   .section-head:first-child{margin-top:4px}
@@ -351,14 +357,22 @@
   <div class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="addDialogTitle">
     <p id="addDialogTitle">新增自己的待辦</p>
     <div class="add-form">
-      <label for="addDate">日期</label>
-      <input type="date" id="addDate">
-      <label for="addTime">開始時間（可留空）</label>
-      <input type="time" id="addTime">
-      <label for="addTimeEnd">結束時間（可留空）</label>
-      <input type="time" id="addTimeEnd">
+      <div class="add-row">
+        <label for="addDate">日期</label>
+        <input type="date" id="addDate">
+      </div>
+      <div class="add-times">
+        <div class="add-field">
+          <label for="addTime">開始時間（可留空）</label>
+          <input type="time" id="addTime">
+        </div>
+        <div class="add-field">
+          <label for="addTimeEnd">結束時間（可留空）</label>
+          <input type="time" id="addTimeEnd">
+        </div>
+      </div>
       <label for="addMatter">事項</label>
-      <input type="text" id="addMatter" placeholder="例如：交回條給導師" maxlength="200">
+      <textarea id="addMatter" rows="3" placeholder="例如：交回條給導師" maxlength="200"></textarea>
       <p class="add-error" id="addError" hidden>請填日期和事項。</p>
     </div>
     <div class="confirm-actions">
@@ -1035,7 +1049,8 @@ function makeMiniCard(entry, today, showDate){
   if (showDate){
     parts.push(parseItemDates(item).length ? dayLabel(entry.anchor) : item.date);
   }
-  var time = timeRange(item) || startTime(item);
+  /* 短卡只顯示開始時間（如「09:42 測試」），結束時間只在完整卡日期後顯示。 */
+  var time = startTime(item);
   if (time) parts.push(time);
   parts.push(shortTitle(item));
   var title = parts.join(" ");
@@ -1460,9 +1475,7 @@ function setExpandAll(all){
     render();
     window.scrollTo(0, 0);
   });
-  addMatter.addEventListener("keydown", function(ev){
-    if (ev.key === "Enter") document.getElementById("addOk").click();
-  });
+  /* 事項是多列 textarea，Enter 換行不送出；時間欄 Enter 仍送出。 */
   addTime.addEventListener("keydown", function(ev){
     if (ev.key === "Enter") document.getElementById("addOk").click();
   });
