@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>大有國小待辦事項</title>
+<meta name="description" content="大有國小待辦事項">
+<meta property="og:title" content="大有國小待辦事項">
+<meta property="og:description" content="大有國小待辦事項">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="大有國小待辦事項">
+<meta name="twitter:description" content="大有國小待辦事項">
+<link rel="icon" href="data:,">
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#e9eef1;
+    --surface:#ffffff;
+    --ink:#16262e;
+    --muted:#61737c;
+    --line:#d3dde1;
+    --accent:#08444a;
+    --link:#0d5c63;
+    --accent-soft:#e7ecee;
+    --tag:#08444a;
+    --tag-soft:#e0eeee;
+    --soon:#a83226;
+    --soon-soft:#fde8e0;
+    --warn:#9a5a00;
+    --warn-soft:#fdeecd;
+    --bar-bg:#ffffff;
+    --shadow:0 2px 12px rgba(22,38,46,.07);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+    font-size:17px;
+    line-height:1.65;
+  }
+  main{
+    max-width:760px;
+    margin:0 auto;
+    padding:16px 14px calc(132px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-weight:800;color:var(--ink)}
+  ul{list-style:none;margin:0;padding:0}
+  .card{
+    background:var(--surface);
+    border:1px solid rgba(211,221,225,.55);
+    border-radius:16px;
+    box-shadow:var(--shadow);
+    padding:20px 20px 12px;
+    margin-bottom:16px;
+    overflow-wrap:anywhere;
+  }
+  .toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:2px 2px 14px}
+  .tool-group{display:flex;flex-wrap:wrap;gap:8px}
+  .tool-group.hidden-tools{margin-left:auto}
+  .toolbar button{
+    min-height:44px;
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--accent);
+    border-radius:999px;
+    font:inherit;font-size:15px;font-weight:700;
+    padding:9px 16px;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+  }
+  .toolbar button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#ffffff}
+  .toolbar button:disabled{opacity:.45;cursor:default}
+  .toolbar button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .row1{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:8px}
+  .check{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:44px;height:44px;
+    margin:-11px 0 -11px -12px;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+  }
+  .check input{width:22px;height:22px;margin:0;accent-color:var(--accent);cursor:pointer}
+  .card.is-hidden{opacity:.58;background:#eef2f3;border-style:dashed;box-shadow:none}
+  .row2{line-height:1.65}
+  .date{font-size:18px;font-weight:800;color:var(--accent);line-height:1.4}
+  .tag{
+    font-weight:700;color:var(--tag);
+    background:var(--tag-soft);
+    border-radius:6px;
+    padding:2px 8px;
+    margin-right:6px;
+  }
+  .source{
+    display:inline-block;
+    min-height:44px;
+    vertical-align:middle;
+    color:var(--link);
+    font-size:15px;
+    line-height:1.45;
+    text-decoration:underline;
+    text-underline-offset:3px;
+    padding:13px 4px 6px;
+    margin-left:-4px;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+  }
+  .source:active,.source:focus-visible{color:var(--accent)}
+  .source.plain{color:var(--muted);text-decoration:none;cursor:default}
+  .card-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px}
+  .card-foot .source{flex:1 1 160px;min-width:0}
+  .copy-btn{
+    flex:none;
+    margin-left:auto;
+    min-width:84px;min-height:44px;
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--accent);
+    border-radius:999px;
+    font:inherit;font-size:15px;font-weight:700;
+    padding:8px 16px;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+  }
+  .copy-btn:active{background:var(--accent-soft)}
+  .copy-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .copy-btn.copied{background:var(--accent);border-color:var(--accent);color:#ffffff}
+  .copy-btn.failed{color:var(--soon);border-color:var(--soon);background:var(--soon-soft)}
+  .inline-link{color:var(--link);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .inline-link:active,.inline-link:focus-visible{color:var(--accent)}
+  .remain{
+    display:inline-block;
+    font-size:13px;
+    font-weight:700;
+    line-height:1.5;
+    color:var(--muted);
+    background:var(--accent-soft);
+    border-radius:999px;
+    padding:2px 10px;
+    white-space:nowrap;
+  }
+  .remain.soon{color:var(--soon);background:var(--soon-soft)}
+  .remain.warn{color:var(--warn);background:var(--warn-soft)}
+  .remain.overdue{color:#ffffff;background:var(--soon)}
+  .card.is-overdue{border-color:rgba(168,50,38,.45)}
+  .mini.is-overdue{border-color:rgba(168,50,38,.45)}
+  .delete-btn{
+    flex:none;min-height:44px;
+    border:1px solid var(--soon);background:var(--surface);color:var(--soon);
+    border-radius:999px;font:inherit;font-size:15px;font-weight:700;
+    padding:8px 16px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  }
+  .delete-btn:focus-visible{outline:2px solid var(--soon);outline-offset:2px}
+  .add-form label{display:block;font-size:15px;font-weight:700;color:var(--accent);margin:0 0 6px}
+  .add-form input{
+    width:100%;min-height:44px;margin:0 0 16px;
+    border:1px solid var(--line);border-radius:10px;
+    font:inherit;font-size:16px;padding:9px 12px;color:var(--ink);background:var(--surface);
+  }
+  .add-form input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .add-error{color:var(--soon);font-size:14px;font-weight:700;margin:-8px 0 14px}
+  .section-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin:28px 2px 12px}
+  .section-head:first-child{margin-top:4px}
+  .section-head h2{margin:0;font-size:22px;font-weight:800;color:var(--accent);line-height:1.4}
+  .section-range{color:var(--muted);font-size:14px}
+  .day-head{display:flex;align-items:center;gap:8px;margin:18px 2px 10px;font-size:16px;font-weight:800;color:var(--ink)}
+  .day-head::after{content:"";flex:1;height:1px;background:var(--line)}
+  .section-empty{color:var(--muted);font-size:15px;margin:0 2px 16px}
+  .empty{
+    text-align:center;color:var(--muted);
+    padding:40px 16px;
+  }
+  .load-card p{margin:0 0 16px}
+  .retry-btn{
+    min-width:120px;min-height:44px;
+    border:1px solid var(--accent);
+    background:var(--accent);
+    color:#ffffff;
+    border-radius:999px;
+    font:inherit;font-size:15px;font-weight:700;
+    padding:9px 22px;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+  }
+  .retry-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .notes{
+    color:var(--muted);
+    font-size:14px;
+    line-height:1.8;
+    padding:14px 6px 4px;
+  }
+  .notes p{margin:0 0 6px}
+  nav{
+    position:fixed;left:0;right:0;bottom:0;
+    padding:0 12px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    z-index:10;
+    pointer-events:none;
+  }
+  nav .row{
+    max-width:640px;margin:0 auto;
+    display:flex;
+    background:var(--bar-bg);
+    border:1px solid rgba(211,221,225,.7);
+    border-radius:999px;
+    box-shadow:0 6px 24px rgba(22,38,46,.14);
+    padding:5px;
+    pointer-events:auto;
+  }
+  nav button{
+    flex:1;min-width:0;
+    min-height:44px;
+    border:0;background:none;
+    border-radius:999px;
+    font:inherit;font-size:16px;
+    color:#68777e;
+    cursor:pointer;
+    padding:9px 0;
+    -webkit-tap-highlight-color:transparent;
+  }
+  nav button[aria-pressed="true"]{
+    background:var(--accent);
+    color:#ffffff;
+    font-weight:800;
+  }
+  nav button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  /* 手機版不顯示檢視切換；電腦版（900px以上）才顯示，週曆時放寬版面 */
+  .view-tools{display:none;gap:6px}
+  .view-tools button{padding:9px 9px}
+  .hidden-tools button{padding:9px 13px}
+  /* 回到頂部：往下捲一段後出現在右下角，位置在底部年級篩選列上方，不遮住篩選列 */
+  #backToTop{
+    position:fixed;right:16px;
+    bottom:calc(84px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    z-index:20;
+    width:48px;height:48px;
+    border:1px solid var(--accent);
+    border-radius:999px;
+    background:var(--accent);
+    color:#ffffff;
+    font:inherit;font-size:22px;font-weight:800;line-height:1;
+    box-shadow:0 6px 24px rgba(22,38,46,.22);
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+    animation:backToTopIn .2s ease;
+  }
+  #backToTop[hidden]{display:none}
+  @keyframes backToTopIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  #backToTop:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){
+    #backToTop{animation:none}
+  }
+  @media (min-width:900px){
+    .view-tools{display:flex}
+    main.wide{max-width:1240px}
+  }
+  .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:8px}
+  .cal-cell{background:rgba(255,255,255,.55);border:1px solid rgba(211,221,225,.7);border-radius:14px;padding:8px;min-height:120px;min-width:0}
+  .cal-cell.today{border-color:var(--accent);background:var(--tag-soft)}
+  .cal-day{font-size:14px;font-weight:800;color:var(--accent);margin-bottom:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .cal-empty{color:var(--muted);font-size:13px}
+  .mini{background:var(--surface);border:1px solid rgba(211,221,225,.8);border-radius:12px;box-shadow:var(--shadow);padding:10px;margin-bottom:8px;cursor:pointer;overflow-wrap:anywhere}
+  .mini:hover{border-color:var(--accent)}
+  .mini.is-hidden{opacity:.58;background:#eef2f3;border-style:dashed;box-shadow:none}
+  .mini-head{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;color:inherit;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .mini-head:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+  .mini .short{display:block;font-size:15px;font-weight:800;line-height:1.45;color:var(--ink)}
+  .mini .tag{display:inline-block;font-size:12px;margin:6px 6px 0 0;padding:1px 7px}
+  .mini .remain{font-size:12px;margin-top:6px}
+  .mini .card{margin:10px 0 0;padding:14px 14px 6px;border-radius:12px;box-shadow:none;font-size:15px}
+  .mini .card .date{font-size:16px}
+  .mini-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;align-items:start}
+  .mini-grid .mini{margin-bottom:0}
+  .mini-grid.direct{margin-top:24px}
+  /* 重置確認視窗：頁面內對話框（不使用瀏覽器 confirm） */
+  .confirm-backdrop{
+    position:fixed;inset:0;z-index:30;
+    background:rgba(22,38,46,.48);
+    display:flex;align-items:center;justify-content:center;
+    padding:20px 16px calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .confirm-backdrop[hidden]{display:none}
+  .confirm-box{
+    background:var(--surface);
+    border-radius:16px;
+    box-shadow:0 12px 40px rgba(22,38,46,.28);
+    padding:24px 22px 18px;
+    width:100%;max-width:360px;
+  }
+  .confirm-box p{margin:0 0 20px;font-size:17px;font-weight:700;line-height:1.6}
+  .confirm-actions{display:flex;gap:10px;justify-content:flex-end}
+  .confirm-actions button{
+    min-height:44px;
+    border-radius:999px;
+    font:inherit;font-size:15px;font-weight:700;
+    padding:9px 22px;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+  }
+  .confirm-cancel{border:1px solid var(--line);background:var(--surface);color:var(--accent)}
+  .confirm-ok{border:1px solid var(--accent);background:var(--accent);color:#ffffff}
+  .confirm-actions button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <h1>大有國小待辦事項</h1>
+  <div class="toolbar">
+    <div class="tool-group view-tools" role="group" aria-label="檢視方式">
+      <button type="button" data-view="date" aria-pressed="true">按日期</button>
+      <button type="button" data-view="week1" aria-pressed="false">排一週</button>
+      <button type="button" data-view="week2" aria-pressed="false">排兩週</button>
+      <button type="button" data-view="week3" aria-pressed="false">排三週</button>
+      <button type="button" data-view="week4" aria-pressed="false">排四週</button>
+      <button type="button" data-view="weekAll" aria-pressed="false">排全週</button>
+      <button type="button" data-expand="all" aria-pressed="false">全展開</button>
+      <button type="button" data-expand="none" aria-pressed="true">全收合</button>
+    </div>
+    <div class="tool-group hidden-tools" role="group" aria-label="核選隱藏">
+      <button type="button" id="addCustom">＋新增</button>
+      <button type="button" id="toggleHidden" aria-pressed="false">顯示隱藏</button>
+      <button type="button" id="resetHidden">重置</button>
+    </div>
+  </div>
+  <div id="list"><div class="card empty" role="status">待辦事項載入中…</div></div>
+  <div class="notes">
+    <p id="count"></p>
+    <p>核選隱藏：勾選日期前的方塊，該項會隱藏；點上方「顯示隱藏」可看到已隱藏的項目，取消勾選即恢復顯示，「重置」經確認視窗確定後一次恢復全部。勾選狀態只存在這台裝置的瀏覽器裡，換裝置或清除瀏覽器資料後會消失。</p>
+    <p>檢視方式：手機版直接依週分段排列：本週、下週、第18週…到上學期第21週（星期日到星期六，段內依天分段，標題附學期週次與日期範圍，今天加★），超過第21週的待辦直接依日期列出，持續事項最後，不顯示選項；電腦版（寬螢幕）上方有「按日期／排一週／排兩週／排三週／排四週／排全週」選項，按日期同手機分段清單，排x週是x列星期日到星期六的7直行週曆（每列標題附學期週次與日期範圍，115學年度上學期第16週為12/13(日)~12/19(六)，超過第21週只寫日期範圍，今天加★），超出顯示週數的待辦直接依日期列在週曆下方，持續事項最後；排全週所有有日期待辦都進週曆列（沒有待辦的週列略過）。週曆格子裡第一行顯示短標題（有開始時間者標題前加時間，週曆下方直接列出者再加日期），第二行顯示年級標籤，點卡片展開全部內容，再點收起。電腦版選的排法會存在這台裝置的瀏覽器裡，下次開啟自動套用上次選擇（第一次預設按日期）；切換檢視或縮放視窗時，勾選隱藏與年級篩選狀態保留。「排全週」右方的「全展開／全收合」決定週曆短卡一次全部展開完整內容、或只顯示短標題（預設全收合），選擇同樣存在這台裝置的瀏覽器裡，下次開啟自動套用；全展開或全收合後，仍可點單張卡片個別收起或展開。畫面往下捲一段後，右下角會出現「↑」按鍵，點按平滑捲回最上方（手機、電腦都有）。</p>
+    <p>篩選：點畫面最下面一列的「全 一 二 三 四 五 六」，「全」顯示全部，「一」到「六」只顯示適用該年級的項目；全校、各班等適用各年級的項目（原紀錄未註明年級者顯示為[全校]），每個年級都會顯示。選的年級會存在這台裝置的瀏覽器裡，下次開啟自動套用上次選擇（第一次預設「全」）。</p>
+    <p id="dataMeta"></p>
+    <p>每項最後的 (出處)，有連結者可點按，連到原始會議紀錄頁面。每張卡片右下有「複製」按鍵（週曆短卡展開後也有），點按可複製該項完整一行（日期含星期與時間、年級標籤、完整事項、出處；[原紀錄未註明年級]複製為[全校]），方便貼到 LINE 或文件，複製成功按鍵會短暫顯示「已複製」。</p>
+    <p>新增待辦：點上方「＋新增」可加入自己的待辦（日期＋事項），存在這台裝置的瀏覽器裡，不會因待辦資料更新被清除；自訂項目標示[自訂]，卡片右下有「刪除」可移除。</p>
+    <p>過期項目：到期日已過的項目顯示在清單最前面「已過期」段並標示「過期x天」，同時存入這台裝置，之後即使資料檔移除該項仍會顯示；勾選（完成）且過期滿7天的項目會自動清除不再顯示，沒勾選的過期項目會一直保留提醒。「持續」與「待通過」項目保留到 2027-07-31，屆期隱藏。</p>
+  </div>
+</main>
+<nav aria-label="年級篩選">
+  <div class="row" id="filters"></div>
+</nav>
+<button type="button" id="backToTop" aria-label="回到頂部" title="回到頂部" hidden>↑</button>
+<div class="confirm-backdrop" id="addDialog" hidden>
+  <div class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="addDialogTitle">
+    <p id="addDialogTitle">新增自己的待辦</p>
+    <div class="add-form">
+      <label for="addDate">日期</label>
+      <input type="date" id="addDate">
+      <label for="addMatter">事項</label>
+      <input type="text" id="addMatter" placeholder="例如：交回條給導師" maxlength="200">
+      <p class="add-error" id="addError" hidden>請填日期和事項。</p>
+    </div>
+    <div class="confirm-actions">
+      <button type="button" class="confirm-cancel" id="addCancel">取消</button>
+      <button type="button" class="confirm-ok" id="addOk">新增</button>
+    </div>
+  </div>
+</div>
+<div class="confirm-backdrop" id="resetConfirm" hidden>
+  <div class="confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="resetConfirmText">
+    <p id="resetConfirmText">確定要清除所有隱藏勾選嗎？</p>
+    <div class="confirm-actions">
+      <button type="button" class="confirm-cancel" id="resetCancel">取消</button>
+      <button type="button" class="confirm-ok" id="resetOk">確定</button>
+    </div>
+  </div>
+</div>
+<script>
+/* 待辦資料來源：資料已從網頁程式拆到獨立資料檔，開啟時讀取後呈現。
+   未來改讀外部資料檔時，只需把 DATA_URL 換成外部網址（格式同
+   assets/data.json，且該檔案需允許跨來源讀取 CORS），其餘程式不動。 */
+var DATA_URL = "test.json";
+var ITEMS = [];
+var DATA_UPDATED = "";
+var PERSIST_UNTIL = "2027-07-31";
+var dataState = "loading"; /* loading／ready／error */
+var LABELS = ["全","一","二","三","四","五","六"];
+/* 底部年級篩選（全一二三四五六）也記在訪客自己的瀏覽器，
+   下次開啟自動套用上次選的年級；第一次（或存的值不合法）預設「全」。 */
+var GRADE_STORAGE_KEY = "dayou-todo-grade-v1";
+function loadGrade(){
+  try {
+    var saved = parseInt(window.localStorage.getItem(GRADE_STORAGE_KEY), 10);
+    if (saved >= 0 && saved < LABELS.length) return saved;
+  } catch (e) {}
+  return 0;
+}
+function saveGrade(grade){
+  try { window.localStorage.setItem(GRADE_STORAGE_KEY, String(grade)); } catch (e) {}
+}
+var current = loadGrade();
+var STORAGE_KEY = "dayou-todo-hidden-v1";
+var hiddenIds = loadHidden();
+var showHidden = false;
+var VIEW_STORAGE_KEY = "dayou-todo-view-v1";
+var VIEW_MODES = ["date", "week1", "week2", "week3", "week4", "weekAll"];
+var WEEK_COUNTS = { week1: 1, week2: 2, week3: 3, week4: 4, weekAll: Infinity };
+/* 電腦版檢視排法記在訪客自己的瀏覽器，下次開啟自動套用；
+   第一次（或存的值不合法）預設按日期。手機版不顯示選項、
+   固定分段清單，存下的排法只在寬螢幕套用。 */
+function loadView(){
+  try {
+    var saved = window.localStorage.getItem(VIEW_STORAGE_KEY);
+    if (VIEW_MODES.indexOf(saved) !== -1) return saved;
+  } catch (e) {}
+  return "date";
+}
+function saveView(mode){
+  try { window.localStorage.setItem(VIEW_STORAGE_KEY, mode); } catch (e) {}
+}
+var viewMode = loadView();
+/* 全展開／全收合也記在訪客自己的瀏覽器，下次開啟自動套用；
+   第一次（或存的值不合法）預設全收合（短卡只顯示短標題）。
+   expandedIds 存單張卡片的個別覆寫（true 展開、false 收起），
+   按全展開／全收合時清除覆寫，全部回到該模式。 */
+var EXPAND_STORAGE_KEY = "dayou-todo-expand-v1";
+function loadExpandAll(){
+  try {
+    return window.localStorage.getItem(EXPAND_STORAGE_KEY) === "expanded";
+  } catch (e) {
+    return false;
+  }
+}
+function saveExpandAll(all){
+  try {
+    window.localStorage.setItem(EXPAND_STORAGE_KEY, all ? "expanded" : "collapsed");
+  } catch (e) {}
+}
+var expandAll = loadExpandAll();
+var expandedIds = {};
+/* 自訂待辦與過期待辦存裝置 localStorage：
+   - dayou-todo-custom-v1：使用者自己新增的待辦（完整項目陣列），
+     資料檔更新不會清除。
+   - dayou-todo-expired-v1：開啟網頁時把資料檔中已過期的項目存入
+     （完整項目陣列），之後資料檔移除該項，裝置上仍顯示。
+   清除規則：勾選（完成）且過期滿7天的項目自動從這兩個儲存清除；
+   沒勾選的過期項目一直保留。 */
+var CUSTOM_STORAGE_KEY = "dayou-todo-custom-v1";
+var EXPIRED_STORAGE_KEY = "dayou-todo-expired-v1";
+function loadStoredItems(key){
+  try {
+    var raw = window.localStorage.getItem(key);
+    if (!raw) return [];
+    var arr = JSON.parse(raw);
+    if (!arr || typeof arr.length !== "number") return [];
+    return arr.filter(function(item){ return validItem(item); });
+  } catch (e) {
+    return [];
+  }
+}
+function saveStoredItems(key, items){
+  try {
+    if (items.length) window.localStorage.setItem(key, JSON.stringify(items));
+    else window.localStorage.removeItem(key);
+  } catch (e) {}
+}
+var customItems = loadStoredItems(CUSTOM_STORAGE_KEY);
+var expiredItems = loadStoredItems(EXPIRED_STORAGE_KEY);
+/* 項目 id：自訂項目用建立時產生的 customId（避免同日同內容撞 id），
+   其餘沿用既有 itemId 算法，勾選狀態延續。 */
+function entryId(item){
+  return item.customId ? item.customId : itemId(item);
+}
+function overdueDays(item, today){
+  if (item.due === "持續" || item.due === "待通過") return 0;
+  var d = dayDiff(item.due, today);
+  return d > 0 ? d : 0;
+}
+/* 清除勾選且過期滿7天的裝置儲存項目（自訂與過期都適用）。
+   勾選 id 本身保留：若該項仍在資料檔中，靠它繼續不顯示；
+   資料檔移除後 pruneHidden 會把 id 一併清掉。 */
+function cleanupStored(today){
+  var changedCustom = false, changedExpired = false;
+  customItems = customItems.filter(function(item){
+    var drop = !!hiddenIds[entryId(item)] && overdueDays(item, today) >= 7;
+    if (drop) changedCustom = true;
+    return !drop;
+  });
+  expiredItems = expiredItems.filter(function(item){
+    var drop = !!hiddenIds[entryId(item)] && overdueDays(item, today) >= 7;
+    if (drop) changedExpired = true;
+    return !drop;
+  });
+  if (changedCustom) saveStoredItems(CUSTOM_STORAGE_KEY, customItems);
+  if (changedExpired) saveStoredItems(EXPIRED_STORAGE_KEY, expiredItems);
+}
+/* 資料載入後：把資料檔中已過期的項目存入裝置（已存的更新為最新內容），
+   再依清除規則清掉勾選且過期滿7天的。 */
+function storeExpired(today){
+  var byId = {};
+  expiredItems.forEach(function(item){ byId[entryId(item)] = item; });
+  var changed = false;
+  ITEMS.forEach(function(item){
+    if (overdueDays(item, today) > 0){
+      byId[entryId(item)] = item;
+      changed = true;
+    }
+  });
+  if (changed){
+    expiredItems = Object.keys(byId).map(function(id){ return byId[id]; });
+    saveStoredItems(EXPIRED_STORAGE_KEY, expiredItems);
+  }
+  cleanupStored(today);
+}
+/* 全部待辦＝資料檔項目＋裝置存的過期項目（資料檔已移除者）＋自訂項目，
+   依 id 去重，資料檔版本優先。 */
+function allItems(){
+  var seen = {};
+  var out = [];
+  ITEMS.concat(expiredItems, customItems).forEach(function(item){
+    var id = entryId(item);
+    if (seen[id]) return;
+    seen[id] = true;
+    out.push(item);
+  });
+  return out;
+}
+function deleteCustom(id){
+  customItems = customItems.filter(function(item){ return entryId(item) !== id; });
+  saveStoredItems(CUSTOM_STORAGE_KEY, customItems);
+  delete hiddenIds[id];
+  saveHidden();
+  render();
+}
+
+/* 穩定 id：由到期日＋日期＋年級標籤＋項目內容計算，不依排序或位置，
+   日後新增／移除／重排項目，已勾選狀態仍能對應。勿更改此算法，
+   否則訪客先前存下的勾選會失效。 */
+function itemId(item){
+  /* 日期中的星期括號不列入 id 計算：日期顯示加星期後，剝除星期與
+     加星期前的舊 id 完全相同，訪客先前存下的勾選狀態保留。 */
+  var dateForId = item.date.replace(/\([一二三四五六日]\)/g, "");
+  var text = [item.due, dateForId, item.tag, item.matter].join("|").replace(/\s+/g, " ").trim();
+  var h = 0x811c9dc5;
+  for (var i = 0; i < text.length; i++){
+    h ^= text.charCodeAt(i);
+    h = (h * 0x01000193) >>> 0;
+  }
+  return "t" + h.toString(36) + "-" + text.length.toString(36);
+}
+function loadHidden(){
+  try {
+    var raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return {};
+    var arr = JSON.parse(raw);
+    var map = {};
+    if (arr && typeof arr.length === "number"){
+      for (var i = 0; i < arr.length; i++){
+        if (typeof arr[i] === "string") map[arr[i]] = true;
+      }
+    }
+    return map;
+  } catch (e) {
+    return {};
+  }
+}
+function saveHidden(){
+  try {
+    var ids = Object.keys(hiddenIds);
+    if (ids.length) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
+    else window.localStorage.removeItem(STORAGE_KEY);
+  } catch (e) {}
+}
+/* 自動清理過期 id：網頁開啟時，比對已存的隱藏 id 與目前清單所有
+   待辦項目的 id；項目已過期移除或內容已改、不再存在於清單的 id
+   從 localStorage 刪掉並存回，仍存在的勾選狀態完全保留。 */
+function pruneHidden(){
+  var valid = {};
+  allItems().forEach(function(item){ valid[entryId(item)] = true; });
+  var changed = false;
+  Object.keys(hiddenIds).forEach(function(id){
+    if (!valid[id]){
+      delete hiddenIds[id];
+      changed = true;
+    }
+  });
+  if (changed) saveHidden();
+}
+function setHidden(id, hide){
+  if (hide) hiddenIds[id] = true;
+  else delete hiddenIds[id];
+  saveHidden();
+  render();
+}
+
+function taipeiToday(){
+  var parts = new Intl.DateTimeFormat("en-CA",{
+    timeZone:"Asia/Taipei", year:"numeric", month:"2-digit", day:"2-digit"
+  }).formatToParts(new Date());
+  var v = {};
+  parts.forEach(function(p){ v[p.type] = p.value; });
+  return v.year + "-" + v.month + "-" + v.day;
+}
+function dayDiff(fromStr, toStr){
+  var a = fromStr.split("-"), b = toStr.split("-");
+  var ms = Date.UTC(+b[0], +b[1]-1, +b[2]) - Date.UTC(+a[0], +a[1]-1, +a[2]);
+  return Math.round(ms / 86400000);
+}
+function effectiveDue(item){
+  return (item.due === "持續" || item.due === "待通過") ? PERSIST_UNTIL : item.due;
+}
+function addDays(iso, n){
+  var p = iso.split("-");
+  var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n));
+  return d.toISOString().slice(0, 10);
+}
+function dowOf(iso){
+  var p = iso.split("-");
+  return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay();
+}
+var WEEK_CHARS = ["日", "一", "二", "三", "四", "五", "六"];
+function dayLabel(iso){
+  var p = iso.split("-");
+  return (+p[1]) + "/" + (+p[2]) + "(" + WEEK_CHARS[dowOf(iso)] + ")";
+}
+/* 學期週次：115學年度上學期第16週＝2026-12-13(日)到12-19(六)，
+   以此推算每週（星期日起算）的學期週次；上學期到第21週為止，
+   超過第21週（或早於第1週）回傳 null，標題不寫週次。
+   下學期週次基準屆時再提供，屆時在此更新基準日與週次範圍。 */
+var SEMESTER_WEEK16_SUNDAY = "2026-12-13";
+function semesterWeek(weekSunday){
+  var w = 16 + Math.round(dayDiff(SEMESTER_WEEK16_SUNDAY, weekSunday) / 7);
+  return (w >= 1 && w <= 21) ? w : null;
+}
+function isoOf(y, m, d){
+  return y + "-" + (m < 10 ? "0" : "") + m + "-" + (d < 10 ? "0" : "") + d;
+}
+/* 從日期文字解析出明確日期（開始日／各次日期）。
+   未寫年份者以到期日年份推算，跨年時開始日在前一年。 */
+function parseItemDates(item){
+  var dp = item.due.split("-");
+  var dueY = +dp[0], dueM = +dp[1], dueD = +dp[2];
+  var re = /(?:(\d{4})\/)?(\d{1,2})\/(\d{1,2})/g;
+  var out = [], m;
+  while ((m = re.exec(item.date)) !== null){
+    var mo = +m[2], d = +m[3], y;
+    /* 「2027/2月」這類只有年月的寫法會誤配成 27/2，月份不合法者略過，
+       改用到期日歸屬。 */
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) continue;
+    if (m[1]) y = +m[1];
+    else {
+      y = dueY;
+      if (mo > dueM || (mo === dueM && d > dueD)) y = dueY - 1;
+    }
+    out.push(isoOf(y, mo, d));
+  }
+  return out;
+}
+/* 週曆／分段的歸屬日期：跨日項目用開始日；以「、」列出多次日期者
+   用今天起最近一次；日期文字無明確日期（如「2027/2月」）用到期日。 */
+function anchorDate(item, today){
+  var dates = parseItemDates(item);
+  if (!dates.length) return item.due;
+  if (dates.length > 1 && item.date.indexOf("、") !== -1){
+    for (var i = 0; i < dates.length; i++){
+      if (dates[i] >= today) return dates[i];
+    }
+    return dates[dates.length - 1];
+  }
+  return dates[0];
+}
+/* 原紀錄未註明年級者一律顯示為[全校]（所有檢視）；只改顯示，
+   item.tag 原值不動，勾選隱藏的 id 計算與年級篩選行為不變。 */
+function displayTag(item){
+  return item.tag === "[原紀錄未註明年級]" ? "[全校]" : item.tag;
+}
+/* 從日期文字取開始時間（如 08:30~10:30 取 08:30）；無明確時間回傳空字串。 */
+function startTime(item){
+  var m = item.date.match(/(\d{1,2}:\d{2})/);
+  return m ? m[1] : "";
+}
+/* 複製文字：完整一行「日期（含星期與時間）[年級標籤]完整事項 (出處)」，
+   如「12/22(二)08:30~10:30[二年級]走讀活動 (學校首頁行事曆)」；
+   [原紀錄未註明年級] 經 displayTag 複製為[全校]。 */
+function copyLine(item){
+  return item.date + displayTag(item) + item.matter.trim() + " " + item.source;
+}
+function fallbackCopy(text){
+  try {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "0";
+    ta.style.left = "0";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    var ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return !!ok;
+  } catch (e) {
+    return false;
+  }
+}
+function copyToClipboard(text, done){
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){
+      done(true);
+    }, function(){
+      done(fallbackCopy(text));
+    });
+  } else {
+    done(fallbackCopy(text));
+  }
+}
+function makeCard(entry, today){
+  var item = entry.item, id = entry.id, isHidden = entry.isHidden;
+  var card = document.createElement("article");
+  card.className = "card" + (isHidden ? " is-hidden" : "") +
+    (overdueDays(item, today) > 0 ? " is-overdue" : "");
+  var row1 = document.createElement("div"); row1.className = "row1";
+  var label = document.createElement("label"); label.className = "check";
+  var box = document.createElement("input");
+  box.type = "checkbox";
+  box.checked = isHidden;
+  box.setAttribute("aria-label",
+    (isHidden ? "取消核選，恢復顯示：" : "核選隱藏：") +
+    item.date + displayTag(item) + item.matter.trim());
+  box.addEventListener("change", function(){ setHidden(id, box.checked); });
+  label.appendChild(box);
+  row1.appendChild(label);
+  var d = document.createElement("span"); d.className = "date"; d.textContent = item.date;
+  row1.appendChild(d);
+  if (isHidden){
+    var badge = document.createElement("span");
+    badge.className = "remain";
+    badge.textContent = "已隱藏";
+    row1.appendChild(badge);
+  }
+  if (item.due !== "持續" && item.due !== "待通過"){
+    var left = dayDiff(today, item.due);
+    if (left < 0){
+      var od = document.createElement("span");
+      od.className = "remain overdue";
+      od.textContent = "過期" + (-left) + "天";
+      row1.appendChild(od);
+    } else if (left <= 30){
+      var r = document.createElement("span");
+      if (left <= 3){
+        r.className = "remain soon";
+        r.textContent = left === 0 ? "今天到期" : (left === 1 ? "明天到期" : "剩" + left + "天");
+      } else if (left <= 7){
+        r.className = "remain warn";
+        r.textContent = "剩" + left + "天";
+      } else {
+        r.className = "remain";
+        r.textContent = "剩" + left + "天";
+      }
+      row1.appendChild(r);
+    }
+  }
+  if (item.grades && item.grades.length === 6 &&
+      item.tag.indexOf("全校") === -1 && item.tag.indexOf("各班") === -1 &&
+      item.tag.indexOf("各年級") === -1){
+    var scope = document.createElement("span");
+    scope.className = "remain";
+    scope.textContent = "全校／各班";
+    row1.appendChild(scope);
+  }
+  card.appendChild(row1);
+  var row2 = document.createElement("div"); row2.className = "row2";
+  var t = document.createElement("span"); t.className = "tag"; t.textContent = displayTag(item);
+  row2.appendChild(t);
+  item.matter.trim().split(/(https?:\/\/\S+)/g).forEach(function(part){
+    if (!part) return;
+    if (/^https?:\/\//.test(part)){
+      var link = document.createElement("a");
+      link.className = "inline-link";
+      link.href = part;
+      link.target = "_top";
+      link.textContent = part;
+      row2.appendChild(link);
+    } else {
+      row2.appendChild(document.createTextNode(part));
+    }
+  });
+  card.appendChild(row2);
+  var foot = document.createElement("div"); foot.className = "card-foot";
+  if (item.url){
+    var a = document.createElement("a");
+    a.className = "source";
+    a.href = item.url;
+    a.target = "_top";
+    a.textContent = item.source;
+    foot.appendChild(a);
+  } else {
+    var s = document.createElement("span");
+    s.className = "source plain";
+    s.textContent = item.source;
+    foot.appendChild(s);
+  }
+  /* 複製按鍵：完整卡片（按日期檢視、手機分段清單）與週曆短卡
+     展開後的完整卡片都有；點按複製該項完整一行，成功短暫顯示
+     「已複製」，失敗顯示「複製失敗」，約 1.6 秒後恢復「複製」。 */
+  var copyBtn = document.createElement("button");
+  copyBtn.type = "button";
+  copyBtn.className = "copy-btn";
+  copyBtn.textContent = "複製";
+  copyBtn.setAttribute("aria-label", "複製此項：" + copyLine(item));
+  var copyTimer = null;
+  copyBtn.addEventListener("click", function(ev){
+    ev.stopPropagation();
+    copyToClipboard(copyLine(item), function(ok){
+      copyBtn.textContent = ok ? "已複製" : "複製失敗";
+      copyBtn.className = "copy-btn " + (ok ? "copied" : "failed");
+      if (copyTimer) clearTimeout(copyTimer);
+      copyTimer = setTimeout(function(){
+        copyBtn.textContent = "複製";
+        copyBtn.className = "copy-btn";
+      }, 1600);
+    });
+  });
+  foot.appendChild(copyBtn);
+  if (item.customId){
+    var delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "delete-btn";
+    delBtn.textContent = "刪除";
+    delBtn.setAttribute("aria-label", "刪除自訂待辦：" + item.date + item.matter.trim());
+    delBtn.addEventListener("click", function(ev){
+      ev.stopPropagation();
+      deleteCustom(id);
+    });
+    foot.appendChild(delBtn);
+  }
+  card.appendChild(foot);
+  return card;
+}
+function sectionHead(title, rangeText){
+  var head = document.createElement("div");
+  head.className = "section-head";
+  var h = document.createElement("h2");
+  h.textContent = title;
+  head.appendChild(h);
+  if (rangeText){
+    var range = document.createElement("span");
+    range.className = "section-range";
+    range.textContent = rangeText;
+    head.appendChild(range);
+  }
+  return head;
+}
+/* 分段清單（按日期，手機與電腦相同）：依週分段，本週（第16週）、
+   下週（第17週）、第18週…到上學期第21週，每段標題附學期週次與
+   日期範圍，段內依天分段（沒有待辦的日子不顯示；本週、下週即使
+   沒有待辦也顯示，其餘週段沒有待辦時略過）。超過第21週的待辦
+   不另設段標題，直接依日期分段列出（日期文字無明確日期者以原
+   日期文字為段標題）；持續／待通過放最後「持續事項」段。
+   跨日項目放開始日，開始日已過、結束日尚在學期內者放結束日。 */
+function renderWeekly(list, entries, today){
+  var thisSun = addDays(today, -dowOf(today));
+  /* 上學期第21週星期六：第16週星期日加 5 週又 6 天。 */
+  var semesterEnd = addDays(SEMESTER_WEEK16_SUNDAY, 41);
+  var weekCount = thisSun <= semesterEnd
+    ? Math.floor(dayDiff(thisSun, semesterEnd) / 7) + 1 : 0;
+  var weeks = [];
+  for (var wi = 0; wi < weekCount; wi++){
+    var start = addDays(thisSun, wi * 7);
+    weeks.push({ index: wi, start: start, end: addDays(start, 6), days: {} });
+  }
+  var later = [];
+  var persistent = [];
+  entries.forEach(function(entry){
+    var item = entry.item;
+    if (item.due === "持續" || item.due === "待通過"){
+      persistent.push(entry);
+      return;
+    }
+    var anchor = anchorDate(item, today);
+    entry.anchor = anchor;
+    var place = anchor;
+    if (place < thisSun){
+      place = item.due <= semesterEnd ? item.due : today;
+    }
+    entry.place = place;
+    if (!weekCount || place > semesterEnd){
+      later.push(entry);
+      return;
+    }
+    var week = weeks[Math.floor(dayDiff(thisSun, place) / 7)];
+    if (!week.days[place]) week.days[place] = [];
+    week.days[place].push(entry);
+  });
+  later.sort(function(a, b){
+    if (a.place !== b.place) return a.place < b.place ? -1 : 1;
+    if (a.item.due !== b.item.due) return a.item.due < b.item.due ? -1 : 1;
+    return a.index - b.index;
+  });
+  function appendDayHead(labelText, day){
+    var head = document.createElement("div");
+    head.className = "day-head";
+    var label = document.createElement("span");
+    label.textContent = (day === today ? "★" : "") + labelText;
+    head.appendChild(label);
+    if (day === today){
+      var badge = document.createElement("span");
+      badge.className = "remain soon";
+      badge.textContent = "今天";
+      head.appendChild(badge);
+    }
+    list.appendChild(head);
+  }
+  weeks.forEach(function(week){
+    var dayKeys = Object.keys(week.days).sort();
+    if (week.index >= 2 && !dayKeys.length) return;
+    var sw = semesterWeek(week.start);
+    var range = dayLabel(week.start) + " ~ " + dayLabel(week.end);
+    if (sw){
+      var title = week.index === 0 ? "本週（第" + sw + "週）"
+        : week.index === 1 ? "下週（第" + sw + "週）"
+        : "第" + sw + "週";
+      list.appendChild(sectionHead(title, range));
+    } else if (week.index < 2){
+      list.appendChild(sectionHead(week.index === 0 ? "本週" : "下週", range));
+    } else {
+      list.appendChild(sectionHead(range, ""));
+    }
+    if (!dayKeys.length){
+      var none = document.createElement("p");
+      none.className = "section-empty";
+      none.textContent = (week.index === 0 ? "本週" : "下週") + "沒有待辦事項。";
+      list.appendChild(none);
+      return;
+    }
+    dayKeys.forEach(function(day){
+      appendDayHead(dayLabel(day), day);
+      week.days[day].forEach(function(entry){
+        list.appendChild(makeCard(entry, today));
+      });
+    });
+  });
+  /* 超過第21週：直接依日期列出，不加段標題。 */
+  var lastHead = null;
+  later.forEach(function(entry){
+    var hasDate = parseItemDates(entry.item).length > 0;
+    var headText = hasDate ? dayLabel(entry.place) : entry.item.date;
+    if (headText !== lastHead){
+      appendDayHead(headText, hasDate ? entry.place : null);
+      lastHead = headText;
+    }
+    list.appendChild(makeCard(entry, today));
+  });
+  if (persistent.length){
+    list.appendChild(sectionHead("持續事項", ""));
+    persistent.forEach(function(entry){
+      list.appendChild(makeCard(entry, today));
+    });
+  }
+}
+/* 電腦版週曆格子用的短標題：依內容關鍵字逐項對應，
+   日後新增待辦時在此補一條對應即可；找不到對應時取內容前段。 */
+var SHORT_RULES = [
+  ["戶口名簿", "戶口名簿影本"], ["廁所整修", "廁所整修施工"],
+  ["金融宣導", "升旗金融宣導"], ["反霸凌", "反霸凌講座"],
+  ["感恩小海報", "感恩小海報"], ["專題研究複評", "專題研究複評"],
+  ["早午餐補助", "早午餐補助表單"], ["教師輔導研習", "教師輔導研習"],
+  ["期末評量命題", "期末評量命題"], ["聖誕節活動", "校門口聖誕活動"],
+  ["午餐工作推行委員會", "午餐委員會"], ["送糖果", "借書送糖果"],
+  ["行憲紀念日", "行憲紀念日放假"], ["考卷審題", "期末考卷審題"],
+  ["借書最後日期", "借書最後日期"], ["EQ課程", "EQ課程"],
+  ["兒童節禮物", "兒童節禮物填報"], ["藏書採購", "藏書採購核結"],
+  ["元旦放假", "元旦放假"], ["雙語觀議課", "雙語觀議課"],
+  ["性平共讀", "性平閱讀心得"], ["教科書發放", "教科書發放"],
+  ["休業式", "休業式"], ["期末評量", "期末評量"],
+  ["校務會議", "校務會議"], ["孔廟-A", "五年級走讀孔廟A組"],
+  ["孔廟-B", "五年級走讀孔廟B組"], ["躲避球", "躲避球賽"],
+  ["英語歌唱比賽", "英語歌唱比賽"], ["輔導紀錄", "輔導紀錄檢查"],
+  ["月經教育", "月經教育講座"], ["走讀神社", "三年級走讀神社"],
+  ["才藝發表", "期末才藝發表"], ["寒假開始", "寒假開始"],
+  ["寒假圖書館", "寒假圖書館開館"], ["零廢棄", "零廢棄入班課程"],
+  ["鑑定安置", "鑑定安置申請"], ["語文競賽", "語文競賽"],
+  ["廚餘分類", "廚餘分類"], ["交通安全教育研習", "交通安全研習"],
+  ["學年／領域會議", "學年領域會議"], ["廚餘清運", "廚餘清運宣導"],
+  ["選務補假", "選務補假"], ["學生卡", "學生卡補發"],
+  ["田徑隊", "田徑隊加班費"], ["加班費提案", "加班費提案"],
+  ["資賦優異", "資優鑑定文宣"], ["學習扶助", "學習扶助期末會議"],
+  ["專業加給", "專業加給調增"], ["補休", "補休期限"],
+  ["請假規則", "請假規則修正"]
+];
+function shortTitle(item){
+  if (item.short) return item.short;
+  if (item.matter.indexOf("走讀活動") !== -1){
+    return item.tag.indexOf("二") !== -1 ? "二年級走讀" : "一年級走讀";
+  }
+  var text = item.tag + item.matter;
+  for (var i = 0; i < SHORT_RULES.length; i++){
+    if (text.indexOf(SHORT_RULES[i][0]) !== -1) return SHORT_RULES[i][1];
+  }
+  return item.matter.trim().slice(0, 12);
+}
+function isWide(){
+  return window.matchMedia("(min-width: 900px)").matches;
+}
+/* 電腦版週曆格子裡的短卡片：第一行「（日期）（時間）短標題」，
+   第二行年級標籤。有開始時間者標題前加時間（如「08:30 二年級走讀」）；
+   週曆下方直接列出者（showDate）標題前再加日期（星期）（如「12/28(一) 期末考卷審題」，
+   有時間者「日期 時間 短標題」）。日期文字無明確日期者（如「2027/2月」）
+   直接用原日期文字，不硬湊星期。點卡片展開完整卡片，再點收起。
+   預設展開與否依全展開／全收合選擇（expandAll，存 localStorage），
+   單張點按的覆寫存在 expandedIds，切換檢視／縮放／勾選後保留。 */
+function makeMiniCard(entry, today, showDate){
+  var item = entry.item, id = entry.id;
+  var expanded = Object.prototype.hasOwnProperty.call(expandedIds, id)
+    ? !!expandedIds[id] : expandAll;
+  var parts = [];
+  if (showDate){
+    parts.push(parseItemDates(item).length ? dayLabel(entry.anchor) : item.date);
+  }
+  var time = startTime(item);
+  if (time) parts.push(time);
+  parts.push(shortTitle(item));
+  var title = parts.join(" ");
+  var mini = document.createElement("div");
+  mini.className = "mini" + (entry.isHidden ? " is-hidden" : "") +
+    (overdueDays(item, today) > 0 ? " is-overdue" : "");
+  var head = document.createElement("button");
+  head.type = "button";
+  head.className = "mini-head";
+  head.setAttribute("aria-expanded", expanded ? "true" : "false");
+  head.setAttribute("aria-label",
+    (expanded ? "收起：" : "展開：") + title + displayTag(item));
+  var s = document.createElement("span");
+  s.className = "short";
+  s.textContent = title;
+  head.appendChild(s);
+  var t = document.createElement("span");
+  t.className = "tag";
+  t.textContent = displayTag(item);
+  head.appendChild(t);
+  if (entry.isHidden){
+    var badge = document.createElement("span");
+    badge.className = "remain";
+    badge.textContent = "已隱藏";
+    head.appendChild(badge);
+  }
+  if (overdueDays(item, today) > 0){
+    var odBadge = document.createElement("span");
+    odBadge.className = "remain overdue";
+    odBadge.textContent = "過期" + overdueDays(item, today) + "天";
+    head.appendChild(odBadge);
+  }
+  mini.appendChild(head);
+  if (expanded) mini.appendChild(makeCard(entry, today));
+  mini.addEventListener("click", function(ev){
+    if (ev.target.closest && ev.target.closest("a,input,label,.copy-btn,.delete-btn")) return;
+    expandedIds[id] = !expanded;
+    render();
+  });
+  return mini;
+}
+/* 電腦版排x週：7直行週曆（星期日到星期六），顯示 weekCount 列，
+   每列標題附學期週次與日期範圍（如「本週（第16週）12/13(日) ~ 12/19(六)」，
+   超過上學期第21週的列只寫日期範圍、不寫週次），今天加★；weekCount 週
+   之外（超出顯示週數）的有日期待辦直接依日期列在週曆下方
+   （短卡加日期，不加段標題），持續事項最後。排全週
+   （weekCount 為 Infinity）所有有日期待辦都進週曆列，
+   完全沒有待辦的週列略過。歸屬日期規則同分段清單
+   （跨日放開始日、多次日期放最近一次）。 */
+function weekTitle(index, weekSunday){
+  var sw = semesterWeek(weekSunday);
+  if (!sw) return null;
+  if (index === 0) return "本週（第" + sw + "週）";
+  if (index === 1) return "下週（第" + sw + "週）";
+  return "第" + sw + "週";
+}
+function renderCalendar(list, entries, today, weekCount){
+  var thisSun = addDays(today, -dowOf(today));
+  var rangeEnd = isFinite(weekCount) ? addDays(thisSun, weekCount * 7 - 1) : null;
+  var byWeek = {};
+  var later = [];
+  var persistent = [];
+  var maxWeek = -1;
+  entries.forEach(function(entry){
+    var item = entry.item;
+    if (item.due === "持續" || item.due === "待通過"){
+      persistent.push(entry);
+      return;
+    }
+    var anchor = anchorDate(item, today);
+    entry.anchor = anchor;
+    if (rangeEnd && anchor > rangeEnd){
+      later.push(entry);
+      return;
+    }
+    var place = anchor;
+    if (place < thisSun){
+      place = (rangeEnd && item.due > rangeEnd) ? today : item.due;
+    }
+    var wi = Math.floor(dayDiff(thisSun, place) / 7);
+    if (!byWeek[wi]) byWeek[wi] = {};
+    if (!byWeek[wi][place]) byWeek[wi][place] = [];
+    byWeek[wi][place].push(entry);
+    if (wi > maxWeek) maxWeek = wi;
+  });
+  later.sort(function(a, b){
+    if (a.anchor !== b.anchor) return a.anchor < b.anchor ? -1 : 1;
+    if (a.item.due !== b.item.due) return a.item.due < b.item.due ? -1 : 1;
+    return a.index - b.index;
+  });
+  var totalWeeks = isFinite(weekCount) ? weekCount : Math.max(maxWeek + 1, 1);
+  for (var wi = 0; wi < totalWeeks; wi++){
+    var days = byWeek[wi];
+    if (!isFinite(weekCount) && !days) continue;
+    var start = addDays(thisSun, wi * 7);
+    var end = addDays(start, 6);
+    var title = weekTitle(wi, start);
+    var range = dayLabel(start) + " ~ " + dayLabel(end);
+    /* 超過上學期第21週：列標題只寫日期範圍，不寫週次。 */
+    list.appendChild(title ? sectionHead(title, range) : sectionHead(range, ""));
+    var grid = document.createElement("div");
+    grid.className = "cal";
+    for (var i = 0; i < 7; i++){
+      var day = addDays(start, i);
+      var cell = document.createElement("div");
+      cell.className = "cal-cell" + (day === today ? " today" : "");
+      var head = document.createElement("div");
+      head.className = "cal-day";
+      var label = document.createElement("span");
+      label.textContent = (day === today ? "★" : "") + dayLabel(day);
+      head.appendChild(label);
+      if (day === today){
+        var badge = document.createElement("span");
+        badge.className = "remain soon";
+        badge.textContent = "今天";
+        head.appendChild(badge);
+      }
+      cell.appendChild(head);
+      var dayEntries = (days && days[day]) || [];
+      if (!dayEntries.length){
+        var none = document.createElement("div");
+        none.className = "cal-empty";
+        none.textContent = "—";
+        cell.appendChild(none);
+      }
+      dayEntries.forEach(function(entry){
+        cell.appendChild(makeMiniCard(entry, today));
+      });
+      grid.appendChild(cell);
+    }
+    list.appendChild(grid);
+  }
+  if (later.length){
+    /* 超出顯示週數：直接依日期列在週曆下方，不加段標題；
+       短卡標題前加日期（星期）。 */
+    var laterGrid = document.createElement("div");
+    laterGrid.className = "mini-grid direct";
+    later.forEach(function(entry){
+      laterGrid.appendChild(makeMiniCard(entry, today, true));
+    });
+    list.appendChild(laterGrid);
+  }
+  if (persistent.length){
+    list.appendChild(sectionHead("持續事項", ""));
+    var persistGrid = document.createElement("div");
+    persistGrid.className = "mini-grid";
+    persistent.forEach(function(entry){
+      persistGrid.appendChild(makeMiniCard(entry, today));
+    });
+    list.appendChild(persistGrid);
+  }
+}
+/* 資料載入：讀 DATA_URL 的 JSON 後呈現；讀不到或格式不符時顯示
+   友善提示與「重新載入」按鍵，不顯示空白頁，也不清除訪客已存的
+   勾選隱藏狀態（自動清理只在資料成功載入後執行）。 */
+function makeLoadCard(){
+  var card = document.createElement("div");
+  card.className = "card empty load-card";
+  if (dataState === "loading"){
+    card.setAttribute("role", "status");
+    card.textContent = "待辦事項載入中…";
+    return card;
+  }
+  card.setAttribute("role", "alert");
+  var p = document.createElement("p");
+  p.textContent = "待辦事項資料載入失敗，請檢查網路後再試一次。";
+  card.appendChild(p);
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "retry-btn";
+  btn.textContent = "重新載入";
+  btn.addEventListener("click", function(){ loadData(true); });
+  card.appendChild(btn);
+  return card;
+}
+function validItem(item){
+  return !!item &&
+    typeof item.due === "string" && typeof item.date === "string" &&
+    typeof item.tag === "string" && typeof item.matter === "string" &&
+    typeof item.source === "string" &&
+    (item.grades === null || item.grades === undefined ||
+      (typeof item.grades.length === "number" &&
+        item.grades.every(function(g){ return typeof g === "number"; }))) &&
+    (item.url === null || item.url === undefined || typeof item.url === "string");
+}
+function applyData(data){
+  /* 資料檔格式：{ updated, persistUntil, items: [...] }；
+     也接受直接是待辦陣列的檔案，方便未來換外部來源。 */
+  var items = null;
+  if (data && typeof data.length === "number") items = data;
+  else if (data && data.items && typeof data.items.length === "number") items = data.items;
+  if (!items || !items.length || !items.every(validItem)) return false;
+  ITEMS = items;
+  if (data && typeof data.updated === "string") DATA_UPDATED = data.updated;
+  if (data && typeof data.persistUntil === "string" &&
+      /^\d{4}-\d{2}-\d{2}$/.test(data.persistUntil)){
+    PERSIST_UNTIL = data.persistUntil;
+  }
+  document.getElementById("dataMeta").textContent = DATA_UPDATED
+    ? "資料整理日期：" + DATA_UPDATED + "，共 " + ITEMS.length + " 項。"
+    : "共 " + ITEMS.length + " 項。";
+  return true;
+}
+function loadData(retry){
+  dataState = "loading";
+  render();
+  if (!window.fetch){
+    dataState = "error";
+    render();
+    return;
+  }
+  fetch(DATA_URL, { cache: retry ? "reload" : "no-cache" }).then(function(res){
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return res.json();
+  }).then(function(data){
+    if (!applyData(data)) throw new Error("資料格式不符");
+    dataState = "ready";
+    storeExpired(taipeiToday());
+    pruneHidden();
+    render();
+  }).catch(function(){
+    dataState = "error";
+    render();
+  });
+}
+function render(){
+  var today = taipeiToday();
+  /* 手機版（900px以下）不顯示選項、固定分段清單；
+     電腦版依存下的排法：按日期同分段清單，其餘為7直行週曆。 */
+  var calendar = isWide() && viewMode !== "date";
+  document.querySelector("main").className = calendar ? "wide" : "";
+  var list = document.getElementById("list");
+  list.innerHTML = "";
+  var shown = 0;
+  var hiddenInView = 0;
+  var entries = [];
+  if (dataState !== "ready"){
+    list.appendChild(makeLoadCard());
+  }
+  {
+    /* 勾選且過期滿7天者先從裝置儲存清除（自訂／過期），且不再顯示。
+       資料檔載入中／失敗時，裝置存的自訂與過期項目仍照常顯示。 */
+    cleanupStored(today);
+    allItems().forEach(function(item, index){
+      /* 持續／待通過到期（persistUntil）後隱藏；有日期項目過期保留顯示。 */
+      if ((item.due === "持續" || item.due === "待通過") &&
+          dayDiff(today, effectiveDue(item)) < 0) return;
+      if (current !== 0 && item.grades && item.grades.indexOf(current) === -1) return;
+      var id = entryId(item);
+      var isHidden = !!hiddenIds[id];
+      if (isHidden && overdueDays(item, today) >= 7) return;
+      if (isHidden){
+        hiddenInView++;
+        if (!showHidden) return;
+      } else {
+        shown++;
+      }
+      entries.push({ item: item, id: id, isHidden: isHidden, index: index });
+    });
+  }
+  /* 過期項目獨立成清單最前面的「已過期」段（手機全卡、電腦週曆
+     版短卡），不被週次分段藏掉；其餘照原檢視排法。 */
+  var overdueEntries = entries.filter(function(e){ return overdueDays(e.item, today) > 0; });
+  var normalEntries = entries.filter(function(e){ return overdueDays(e.item, today) === 0; });
+  overdueEntries.sort(function(a, b){
+    if (a.item.due !== b.item.due) return a.item.due < b.item.due ? -1 : 1;
+    return a.index - b.index;
+  });
+  if (overdueEntries.length){
+    list.appendChild(sectionHead("已過期", overdueEntries.length + " 項"));
+    if (calendar){
+      var overdueGrid = document.createElement("div");
+      overdueGrid.className = "mini-grid";
+      overdueEntries.forEach(function(entry){
+        entry.anchor = anchorDate(entry.item, today);
+        overdueGrid.appendChild(makeMiniCard(entry, today, true));
+      });
+      list.appendChild(overdueGrid);
+    } else {
+      overdueEntries.forEach(function(entry){
+        list.appendChild(makeCard(entry, today));
+      });
+    }
+  }
+  if (dataState !== "ready" && !normalEntries.length){
+    /* 載入中／載入失敗的提示卡已在上方放入，不再顯示空清單訊息。 */
+  } else if (entries.length === 0){
+    var empty = document.createElement("div");
+    empty.className = "card empty";
+    if (hiddenInView > 0){
+      empty.textContent = "目前顯示的項目都已核選隱藏，可點上方「顯示隱藏」查看，或「重置」恢復。";
+    } else {
+      empty.textContent = current === 0 ? "目前沒有待辦事項。" : "這個年級目前沒有待辦事項。";
+    }
+    list.appendChild(empty);
+  } else if (normalEntries.length){
+    if (calendar){
+      renderCalendar(list, normalEntries, today, WEEK_COUNTS[viewMode]);
+    } else {
+      renderWeekly(list, normalEntries, today);
+    }
+  }
+  document.getElementById("count").textContent = dataState === "ready"
+    ? "目前顯示 " + shown + " 項" + (current === 0 ? "（全部年級）" : "（" + LABELS[current] + "年級）") +
+      (hiddenInView > 0 ? "，已隱藏 " + hiddenInView + " 項。" : "。")
+    : "";
+  var toggle = document.getElementById("toggleHidden");
+  toggle.textContent = (showHidden ? "收起隱藏" : "顯示隱藏") +
+    (hiddenInView > 0 ? "（" + hiddenInView + "）" : "");
+  toggle.setAttribute("aria-pressed", showHidden ? "true" : "false");
+  toggle.disabled = hiddenInView === 0 && !showHidden;
+  document.getElementById("resetHidden").disabled = Object.keys(hiddenIds).length === 0;
+  document.querySelectorAll("[data-view]").forEach(function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-view") === viewMode ? "true" : "false");
+  });
+  document.querySelectorAll("[data-expand]").forEach(function(b){
+    var isAll = b.getAttribute("data-expand") === "all";
+    b.setAttribute("aria-pressed", isAll === expandAll ? "true" : "false");
+  });
+  var btns = document.querySelectorAll("#filters button");
+  btns.forEach(function(b, i){ b.setAttribute("aria-pressed", i === current ? "true" : "false"); });
+}
+function setView(mode){
+  if (VIEW_MODES.indexOf(mode) === -1) return;
+  saveView(mode);
+  if (viewMode === mode) return;
+  viewMode = mode;
+  render();
+  window.scrollTo(0, 0);
+}
+function setExpandAll(all){
+  expandAll = all;
+  expandedIds = {};
+  saveExpandAll(all);
+  render();
+}
+(function(){
+  document.querySelectorAll("[data-view]").forEach(function(b){
+    b.addEventListener("click", function(){
+      setView(b.getAttribute("data-view"));
+    });
+  });
+  document.querySelectorAll("[data-expand]").forEach(function(b){
+    b.addEventListener("click", function(){
+      setExpandAll(b.getAttribute("data-expand") === "all");
+    });
+  });
+  /* 回到頂部：往下捲超過 400px 後右下角出現「↑」，點按平滑捲回最上方；
+     按鍵位置在底部年級篩選列上方，不遮住篩選列。 */
+  var backToTop = document.getElementById("backToTop");
+  function updateBackToTop(){
+    var y = window.scrollY || document.documentElement.scrollTop || 0;
+    backToTop.hidden = !(y > 400);
+  }
+  window.addEventListener("scroll", updateBackToTop, { passive: true });
+  backToTop.addEventListener("click", function(){
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  });
+  updateBackToTop();
+  document.getElementById("toggleHidden").addEventListener("click", function(){
+    showHidden = !showHidden;
+    render();
+  });
+  /* 「＋新增」：使用者自己的待辦存裝置 localStorage（dayou-todo-custom-v1），
+     與資料檔待辦一起顯示，資料更新不會清除。 */
+  var addDialog = document.getElementById("addDialog");
+  var addButton = document.getElementById("addCustom");
+  var addDate = document.getElementById("addDate");
+  var addMatter = document.getElementById("addMatter");
+  var addError = document.getElementById("addError");
+  function closeAddDialog(){
+    addDialog.hidden = true;
+    addButton.focus();
+  }
+  addButton.addEventListener("click", function(){
+    addDate.value = taipeiToday();
+    addMatter.value = "";
+    addError.hidden = true;
+    addDialog.hidden = false;
+    addMatter.focus();
+  });
+  document.getElementById("addCancel").addEventListener("click", closeAddDialog);
+  document.getElementById("addOk").addEventListener("click", function(){
+    var due = addDate.value;
+    var matter = addMatter.value.trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(due) || !matter){
+      addError.hidden = false;
+      return;
+    }
+    customItems.push({
+      due: due,
+      grades: null,
+      date: dayLabel(due),
+      tag: "[自訂]",
+      matter: matter,
+      short: matter.slice(0, 12),
+      source: "(自訂)",
+      url: null,
+      customId: "c" + Date.now().toString(36) + "-" +
+        Math.floor(Math.random() * 1e9).toString(36)
+    });
+    saveStoredItems(CUSTOM_STORAGE_KEY, customItems);
+    closeAddDialog();
+    render();
+    window.scrollTo(0, 0);
+  });
+  addMatter.addEventListener("keydown", function(ev){
+    if (ev.key === "Enter") document.getElementById("addOk").click();
+  });
+  addDialog.addEventListener("click", function(ev){
+    if (ev.target === addDialog) closeAddDialog();
+  });
+  document.addEventListener("keydown", function(ev){
+    if (ev.key === "Escape" && !addDialog.hidden) closeAddDialog();
+  });
+  /* 「重置」先跳確認視窗，確定才清除所有隱藏勾選，取消不動作。 */
+  var resetConfirm = document.getElementById("resetConfirm");
+  var resetButton = document.getElementById("resetHidden");
+  function closeResetConfirm(){
+    resetConfirm.hidden = true;
+    resetButton.focus();
+  }
+  resetButton.addEventListener("click", function(){
+    resetConfirm.hidden = false;
+    document.getElementById("resetCancel").focus();
+  });
+  document.getElementById("resetCancel").addEventListener("click", closeResetConfirm);
+  document.getElementById("resetOk").addEventListener("click", function(){
+    hiddenIds = {};
+    saveHidden();
+    showHidden = false;
+    resetConfirm.hidden = true;
+    render();
+    resetButton.focus();
+  });
+  resetConfirm.addEventListener("click", function(ev){
+    if (ev.target === resetConfirm) closeResetConfirm();
+  });
+  document.addEventListener("keydown", function(ev){
+    if (ev.key === "Escape" && !resetConfirm.hidden) closeResetConfirm();
+  });
+  var row = document.getElementById("filters");
+  LABELS.forEach(function(label, i){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.setAttribute("aria-label", i === 0 ? "顯示全部年級" : "只顯示" + label + "年級");
+    b.addEventListener("click", function(){
+      current = i;
+      saveGrade(i);
+      render();
+      window.scrollTo(0, 0);
+    });
+    row.appendChild(b);
+  });
+  var lastWide = isWide();
+  window.addEventListener("resize", function(){
+    var w = isWide();
+    if (w !== lastWide){
+      lastWide = w;
+      render();
+    }
+  });
+  render();
+  loadData();
+})();
+</script>
+</body>
+</html>
