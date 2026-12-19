@@ -147,6 +147,31 @@
   }
   .remain.soon{color:var(--soon);background:var(--soon-soft)}
   .remain.warn{color:var(--warn);background:var(--warn-soft)}
+  .remain.overdue{color:#ffffff;background:var(--soon)}
+  .card.is-overdue{border-color:rgba(168,50,38,.45)}
+  .mini.is-overdue{border-color:rgba(168,50,38,.45)}
+  .delete-btn{
+    flex:none;min-height:44px;
+    border:1px solid var(--soon);background:var(--surface);color:var(--soon);
+    border-radius:999px;font:inherit;font-size:15px;font-weight:700;
+    padding:8px 16px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  }
+  .delete-btn:focus-visible{outline:2px solid var(--soon);outline-offset:2px}
+  .add-form label{display:block;font-size:15px;font-weight:700;color:var(--accent);margin:0 0 6px}
+  .add-form input,.add-form textarea{
+    width:100%;min-height:44px;margin:0 0 16px;
+    border:1px solid var(--line);border-radius:10px;
+    font:inherit;font-size:16px;padding:9px 12px;color:var(--ink);background:var(--surface);
+  }
+  .add-form textarea{resize:vertical;line-height:1.5}
+  .add-form input:focus-visible,.add-form textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .add-row{display:flex;align-items:center;gap:10px}
+  .add-row label{flex:0 0 auto;margin:0 0 16px}
+  .add-row input{flex:1 1 auto;min-width:0}
+  .add-times{display:flex;gap:10px}
+  .add-times .add-field{flex:1 1 0;min-width:0}
+  .add-error{color:var(--soon);font-size:14px;font-weight:700;margin:-8px 0 14px}
   .section-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin:28px 2px 12px}
   .section-head:first-child{margin-top:4px}
   .section-head h2{margin:0;font-size:22px;font-weight:800;color:var(--accent);line-height:1.4}
@@ -307,6 +332,7 @@
       <button type="button" data-expand="none" aria-pressed="true">全收合</button>
     </div>
     <div class="tool-group hidden-tools" role="group" aria-label="核選隱藏">
+      <button type="button" id="addCustom">＋新增</button>
       <button type="button" id="toggleHidden" aria-pressed="false">顯示隱藏</button>
       <button type="button" id="resetHidden">重置</button>
     </div>
@@ -319,19 +345,57 @@
     <p>篩選：點畫面最下面一列的「全 一 二 三 四 五 六」，「全」顯示全部，「一」到「六」只顯示適用該年級的項目；全校、各班等適用各年級的項目（原紀錄未註明年級者顯示為[全校]），每個年級都會顯示。選的年級會存在這台裝置的瀏覽器裡，下次開啟自動套用上次選擇（第一次預設「全」）。</p>
     <p id="dataMeta"></p>
     <p>每項最後的 (出處)，有連結者可點按，連到原始會議紀錄頁面。每張卡片右下有「複製」按鍵（週曆短卡展開後也有），點按可複製該項完整一行（日期含星期與時間、年級標籤、完整事項、出處；[原紀錄未註明年級]複製為[全校]），方便貼到 LINE 或文件，複製成功按鍵會短暫顯示「已複製」。</p>
-    <p>過期自動隱藏：依開啟當下的台灣日期，到期日已過的項目不再顯示；「持續」與「待通過」項目保留到 2027-07-31，屆期隱藏。</p>
+    <p>新增待辦：點上方「＋新增」可加入自己的待辦（日期＋事項，開始／結束時間可選填），存在這台裝置的瀏覽器裡，不會因待辦資料更新被清除；自訂項目標示[自訂]，卡片右下有「刪除」可移除。</p>
+    <p>過期項目：到期日已過的項目顯示在清單最前面「已過期」段並標示「過期x天」，同時存入這台裝置，之後即使資料檔移除該項仍會顯示；勾選（完成）且過期滿7天的項目會自動清除不再顯示，沒勾選的過期項目會一直保留提醒。「持續」與「待通過」項目保留到 2027-07-31，屆期隱藏。</p>
   </div>
 </main>
 <nav aria-label="年級篩選">
   <div class="row" id="filters"></div>
 </nav>
 <button type="button" id="backToTop" aria-label="回到頂部" title="回到頂部" hidden>↑</button>
+<div class="confirm-backdrop" id="addDialog" hidden>
+  <div class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="addDialogTitle">
+    <p id="addDialogTitle">新增自己的待辦</p>
+    <div class="add-form">
+      <div class="add-row">
+        <label for="addDate">日期</label>
+        <input type="date" id="addDate">
+      </div>
+      <div class="add-times">
+        <div class="add-field">
+          <label for="addTime">開始時間（可留空）</label>
+          <input type="time" id="addTime">
+        </div>
+        <div class="add-field">
+          <label for="addTimeEnd">結束時間（可留空）</label>
+          <input type="time" id="addTimeEnd">
+        </div>
+      </div>
+      <label for="addMatter">事項</label>
+      <textarea id="addMatter" rows="3" placeholder="例如：交回條給導師" maxlength="200"></textarea>
+      <p class="add-error" id="addError" hidden>請填日期和事項。</p>
+    </div>
+    <div class="confirm-actions">
+      <button type="button" class="confirm-cancel" id="addCancel">取消</button>
+      <button type="button" class="confirm-ok" id="addOk">新增</button>
+    </div>
+  </div>
+</div>
 <div class="confirm-backdrop" id="resetConfirm" hidden>
   <div class="confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="resetConfirmText">
     <p id="resetConfirmText">確定要清除所有隱藏勾選嗎？</p>
     <div class="confirm-actions">
       <button type="button" class="confirm-cancel" id="resetCancel">取消</button>
       <button type="button" class="confirm-ok" id="resetOk">確定</button>
+    </div>
+  </div>
+</div>
+<div class="confirm-backdrop" id="deleteConfirm" hidden>
+  <div class="confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="deleteConfirmText">
+    <p id="deleteConfirmText">確定要刪除這筆自訂待辦嗎？</p>
+    <div class="confirm-actions">
+      <button type="button" class="confirm-cancel" id="deleteCancel">取消</button>
+      <button type="button" class="confirm-ok" id="deleteOk">確定</button>
     </div>
   </div>
 </div>
@@ -398,6 +462,107 @@ function saveExpandAll(all){
 }
 var expandAll = loadExpandAll();
 var expandedIds = {};
+/* 自訂待辦與過期待辦存裝置 localStorage：
+   - dayou-todo-custom-v1：使用者自己新增的待辦（完整項目陣列），
+     資料檔更新不會清除。
+   - dayou-todo-expired-v1：開啟網頁時把資料檔中已過期的項目存入
+     （完整項目陣列），之後資料檔移除該項，裝置上仍顯示。
+   清除規則：勾選（完成）且過期滿7天的項目自動從這兩個儲存清除；
+   沒勾選的過期項目一直保留。 */
+var CUSTOM_STORAGE_KEY = "dayou-todo-custom-v1";
+var EXPIRED_STORAGE_KEY = "dayou-todo-expired-v1";
+function loadStoredItems(key){
+  try {
+    var raw = window.localStorage.getItem(key);
+    if (!raw) return [];
+    var arr = JSON.parse(raw);
+    if (!arr || typeof arr.length !== "number") return [];
+    return arr.filter(function(item){ return validItem(item); });
+  } catch (e) {
+    return [];
+  }
+}
+function saveStoredItems(key, items){
+  try {
+    if (items.length) window.localStorage.setItem(key, JSON.stringify(items));
+    else window.localStorage.removeItem(key);
+  } catch (e) {}
+}
+var customItems = loadStoredItems(CUSTOM_STORAGE_KEY);
+var expiredItems = loadStoredItems(EXPIRED_STORAGE_KEY);
+/* 項目 id：自訂項目用建立時產生的 customId（避免同日同內容撞 id），
+   其餘沿用既有 itemId 算法，勾選狀態延續。 */
+function entryId(item){
+  return item.customId ? item.customId : itemId(item);
+}
+function overdueDays(item, today){
+  if (item.due === "持續" || item.due === "待通過") return 0;
+  var d = dayDiff(item.due, today);
+  return d > 0 ? d : 0;
+}
+/* 清除勾選且過期滿7天的裝置儲存項目（自訂與過期都適用）。
+   勾選 id 本身保留：若該項仍在資料檔中，靠它繼續不顯示；
+   資料檔移除後 pruneHidden 會把 id 一併清掉。 */
+function cleanupStored(today){
+  var changedCustom = false, changedExpired = false;
+  customItems = customItems.filter(function(item){
+    var drop = !!hiddenIds[entryId(item)] && overdueDays(item, today) >= 7;
+    if (drop) changedCustom = true;
+    return !drop;
+  });
+  expiredItems = expiredItems.filter(function(item){
+    var drop = !!hiddenIds[entryId(item)] && overdueDays(item, today) >= 7;
+    if (drop) changedExpired = true;
+    return !drop;
+  });
+  if (changedCustom) saveStoredItems(CUSTOM_STORAGE_KEY, customItems);
+  if (changedExpired) saveStoredItems(EXPIRED_STORAGE_KEY, expiredItems);
+}
+/* 資料載入後：把資料檔中已過期的項目存入裝置（已存的更新為最新內容），
+   再依清除規則清掉勾選且過期滿7天的。 */
+function storeExpired(today){
+  var byId = {};
+  expiredItems.forEach(function(item){ byId[entryId(item)] = item; });
+  var changed = false;
+  ITEMS.forEach(function(item){
+    if (overdueDays(item, today) > 0){
+      byId[entryId(item)] = item;
+      changed = true;
+    }
+  });
+  if (changed){
+    expiredItems = Object.keys(byId).map(function(id){ return byId[id]; });
+    saveStoredItems(EXPIRED_STORAGE_KEY, expiredItems);
+  }
+  cleanupStored(today);
+}
+/* 全部待辦＝資料檔項目＋裝置存的過期項目（資料檔已移除者）＋自訂項目，
+   依 id 去重，資料檔版本優先。 */
+function allItems(){
+  var seen = {};
+  var out = [];
+  ITEMS.concat(expiredItems, customItems).forEach(function(item){
+    var id = entryId(item);
+    if (seen[id]) return;
+    seen[id] = true;
+    out.push(item);
+  });
+  return out;
+}
+function deleteCustom(id){
+  customItems = customItems.filter(function(item){ return entryId(item) !== id; });
+  saveStoredItems(CUSTOM_STORAGE_KEY, customItems);
+  delete hiddenIds[id];
+  saveHidden();
+  render();
+}
+/* 「刪除」先跳確認視窗，確定才刪除自訂待辦，取消不刪。 */
+var pendingDeleteId = null;
+function openDeleteConfirm(id){
+  pendingDeleteId = id;
+  document.getElementById("deleteConfirm").hidden = false;
+  document.getElementById("deleteCancel").focus();
+}
 
 /* 穩定 id：由到期日＋日期＋年級標籤＋項目內容計算，不依排序或位置，
    日後新增／移除／重排項目，已勾選狀態仍能對應。勿更改此算法，
@@ -442,7 +607,7 @@ function saveHidden(){
    從 localStorage 刪掉並存回，仍存在的勾選狀態完全保留。 */
 function pruneHidden(){
   var valid = {};
-  ITEMS.forEach(function(item){ valid[itemId(item)] = true; });
+  allItems().forEach(function(item){ valid[entryId(item)] = true; });
   var changed = false;
   Object.keys(hiddenIds).forEach(function(id){
     if (!valid[id]){
@@ -540,16 +705,31 @@ function anchorDate(item, today){
 function displayTag(item){
   return item.tag === "[原紀錄未註明年級]" ? "[全校]" : item.tag;
 }
-/* 從日期文字取開始時間（如 08:30~10:30 取 08:30）；無明確時間回傳空字串。 */
+/* 開始時間：自訂項目存 time 欄位（"13:30"，可留空為 null）優先；
+   資料檔項目從日期文字取（如 08:30~10:30 取 08:30）；無時間回傳空字串。 */
 function startTime(item){
+  if (item.time && /^\d{2}:\d{2}$/.test(item.time)) return item.time;
   var m = item.date.match(/(\d{1,2}:\d{2})/);
   return m ? m[1] : "";
+}
+/* 自訂項目時間顯示在日期後面，與資料檔項目一致（如「12/19(六)09:42~10:42」）；
+   只填開始時間顯示「09:42」，沒填維持整天。舊自訂項目無 timeEnd 不受影響。 */
+function timeRange(item){
+  if (!item.time || !/^\d{2}:\d{2}$/.test(item.time)) return "";
+  return item.time + ((item.timeEnd && /^\d{2}:\d{2}$/.test(item.timeEnd))
+    ? "~" + item.timeEnd : "");
+}
+function dateText(item){
+  return item.date + timeRange(item);
+}
+function matterText(item){
+  return item.matter.trim();
 }
 /* 複製文字：完整一行「日期（含星期與時間）[年級標籤]完整事項 (出處)」，
    如「12/22(二)08:30~10:30[二年級]走讀活動 (學校首頁行事曆)」；
    [原紀錄未註明年級] 經 displayTag 複製為[全校]。 */
 function copyLine(item){
-  return item.date + displayTag(item) + item.matter.trim() + " " + item.source;
+  return dateText(item) + displayTag(item) + matterText(item) + " " + item.source;
 }
 function fallbackCopy(text){
   try {
@@ -585,7 +765,8 @@ function copyToClipboard(text, done){
 function makeCard(entry, today){
   var item = entry.item, id = entry.id, isHidden = entry.isHidden;
   var card = document.createElement("article");
-  card.className = "card" + (isHidden ? " is-hidden" : "");
+  card.className = "card" + (isHidden ? " is-hidden" : "") +
+    (overdueDays(item, today) > 0 ? " is-overdue" : "");
   var row1 = document.createElement("div"); row1.className = "row1";
   var label = document.createElement("label"); label.className = "check";
   var box = document.createElement("input");
@@ -593,11 +774,11 @@ function makeCard(entry, today){
   box.checked = isHidden;
   box.setAttribute("aria-label",
     (isHidden ? "取消核選，恢復顯示：" : "核選隱藏：") +
-    item.date + displayTag(item) + item.matter.trim());
+    dateText(item) + displayTag(item) + matterText(item));
   box.addEventListener("change", function(){ setHidden(id, box.checked); });
   label.appendChild(box);
   row1.appendChild(label);
-  var d = document.createElement("span"); d.className = "date"; d.textContent = item.date;
+  var d = document.createElement("span"); d.className = "date"; d.textContent = dateText(item);
   row1.appendChild(d);
   if (isHidden){
     var badge = document.createElement("span");
@@ -607,7 +788,12 @@ function makeCard(entry, today){
   }
   if (item.due !== "持續" && item.due !== "待通過"){
     var left = dayDiff(today, item.due);
-    if (left <= 30){
+    if (left < 0){
+      var od = document.createElement("span");
+      od.className = "remain overdue";
+      od.textContent = "過期" + (-left) + "天";
+      row1.appendChild(od);
+    } else if (left <= 30){
       var r = document.createElement("span");
       if (left <= 3){
         r.className = "remain soon";
@@ -634,7 +820,7 @@ function makeCard(entry, today){
   var row2 = document.createElement("div"); row2.className = "row2";
   var t = document.createElement("span"); t.className = "tag"; t.textContent = displayTag(item);
   row2.appendChild(t);
-  item.matter.trim().split(/(https?:\/\/\S+)/g).forEach(function(part){
+  matterText(item).split(/(https?:\/\/\S+)/g).forEach(function(part){
     if (!part) return;
     if (/^https?:\/\//.test(part)){
       var link = document.createElement("a");
@@ -684,6 +870,18 @@ function makeCard(entry, today){
     });
   });
   foot.appendChild(copyBtn);
+  if (item.customId){
+    var delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "delete-btn";
+    delBtn.textContent = "刪除";
+    delBtn.setAttribute("aria-label", "刪除自訂待辦：" + dateText(item) + displayTag(item) + matterText(item));
+    delBtn.addEventListener("click", function(ev){
+      ev.stopPropagation();
+      openDeleteConfirm(id);
+    });
+    foot.appendChild(delBtn);
+  }
   card.appendChild(foot);
   return card;
 }
@@ -867,12 +1065,14 @@ function makeMiniCard(entry, today, showDate){
   if (showDate){
     parts.push(parseItemDates(item).length ? dayLabel(entry.anchor) : item.date);
   }
+  /* 短卡只顯示開始時間（如「09:42 測試」），結束時間只在完整卡日期後顯示。 */
   var time = startTime(item);
   if (time) parts.push(time);
   parts.push(shortTitle(item));
   var title = parts.join(" ");
   var mini = document.createElement("div");
-  mini.className = "mini" + (entry.isHidden ? " is-hidden" : "");
+  mini.className = "mini" + (entry.isHidden ? " is-hidden" : "") +
+    (overdueDays(item, today) > 0 ? " is-overdue" : "");
   var head = document.createElement("button");
   head.type = "button";
   head.className = "mini-head";
@@ -893,10 +1093,16 @@ function makeMiniCard(entry, today, showDate){
     badge.textContent = "已隱藏";
     head.appendChild(badge);
   }
+  if (overdueDays(item, today) > 0){
+    var odBadge = document.createElement("span");
+    odBadge.className = "remain overdue";
+    odBadge.textContent = "過期" + overdueDays(item, today) + "天";
+    head.appendChild(odBadge);
+  }
   mini.appendChild(head);
   if (expanded) mini.appendChild(makeCard(entry, today));
   mini.addEventListener("click", function(ev){
-    if (ev.target.closest && ev.target.closest("a,input,label,.copy-btn")) return;
+    if (ev.target.closest && ev.target.closest("a,input,label,.copy-btn,.delete-btn")) return;
     expandedIds[id] = !expanded;
     render();
   });
@@ -1044,7 +1250,11 @@ function validItem(item){
     (item.grades === null || item.grades === undefined ||
       (typeof item.grades.length === "number" &&
         item.grades.every(function(g){ return typeof g === "number"; }))) &&
-    (item.url === null || item.url === undefined || typeof item.url === "string");
+    (item.url === null || item.url === undefined || typeof item.url === "string") &&
+    (item.time === null || item.time === undefined ||
+      (typeof item.time === "string" && /^\d{2}:\d{2}$/.test(item.time))) &&
+    (item.timeEnd === null || item.timeEnd === undefined ||
+      (typeof item.timeEnd === "string" && /^\d{2}:\d{2}$/.test(item.timeEnd)));
 }
 function applyData(data){
   /* 資料檔格式：{ updated, persistUntil, items: [...] }；
@@ -1078,6 +1288,7 @@ function loadData(retry){
   }).then(function(data){
     if (!applyData(data)) throw new Error("資料格式不符");
     dataState = "ready";
+    storeExpired(taipeiToday());
     pruneHidden();
     render();
   }).catch(function(){
@@ -1098,21 +1309,53 @@ function render(){
   var entries = [];
   if (dataState !== "ready"){
     list.appendChild(makeLoadCard());
-  } else ITEMS.forEach(function(item, index){
-    var due = effectiveDue(item);
-    if (dayDiff(today, due) < 0) return;
-    if (current !== 0 && item.grades && item.grades.indexOf(current) === -1) return;
-    var id = itemId(item);
-    var isHidden = !!hiddenIds[id];
-    if (isHidden){
-      hiddenInView++;
-      if (!showHidden) return;
-    } else {
-      shown++;
-    }
-    entries.push({ item: item, id: id, isHidden: isHidden, index: index });
+  }
+  {
+    /* 勾選且過期滿7天者先從裝置儲存清除（自訂／過期），且不再顯示。
+       資料檔載入中／失敗時，裝置存的自訂與過期項目仍照常顯示。 */
+    cleanupStored(today);
+    allItems().forEach(function(item, index){
+      /* 持續／待通過到期（persistUntil）後隱藏；有日期項目過期保留顯示。 */
+      if ((item.due === "持續" || item.due === "待通過") &&
+          dayDiff(today, effectiveDue(item)) < 0) return;
+      if (current !== 0 && item.grades && item.grades.indexOf(current) === -1) return;
+      var id = entryId(item);
+      var isHidden = !!hiddenIds[id];
+      if (isHidden && overdueDays(item, today) >= 7) return;
+      if (isHidden){
+        hiddenInView++;
+        if (!showHidden) return;
+      } else {
+        shown++;
+      }
+      entries.push({ item: item, id: id, isHidden: isHidden, index: index });
+    });
+  }
+  /* 過期項目獨立成清單最前面的「已過期」段（手機全卡、電腦週曆
+     版短卡），不被週次分段藏掉；其餘照原檢視排法。 */
+  var overdueEntries = entries.filter(function(e){ return overdueDays(e.item, today) > 0; });
+  var normalEntries = entries.filter(function(e){ return overdueDays(e.item, today) === 0; });
+  overdueEntries.sort(function(a, b){
+    if (a.item.due !== b.item.due) return a.item.due < b.item.due ? -1 : 1;
+    return a.index - b.index;
   });
-  if (dataState !== "ready"){
+  if (overdueEntries.length){
+    list.appendChild(sectionHead("已過期", overdueEntries.length + " 項"));
+    if (calendar){
+      var overdueGrid = document.createElement("div");
+      overdueGrid.className = "mini-grid";
+      overdueEntries.forEach(function(entry){
+        entry.anchor = anchorDate(entry.item, today);
+        overdueGrid.appendChild(makeMiniCard(entry, today, true));
+      });
+      list.appendChild(overdueGrid);
+    } else {
+      overdueEntries.forEach(function(entry){
+        list.appendChild(makeCard(entry, today));
+      });
+    }
+  }
+  if (dataState !== "ready" && !normalEntries.length){
     /* 載入中／載入失敗的提示卡已在上方放入，不再顯示空清單訊息。 */
   } else if (entries.length === 0){
     var empty = document.createElement("div");
@@ -1120,13 +1363,15 @@ function render(){
     if (hiddenInView > 0){
       empty.textContent = "目前顯示的項目都已核選隱藏，可點上方「顯示隱藏」查看，或「重置」恢復。";
     } else {
-      empty.textContent = current === 0 ? "目前沒有未過期的待辦事項。" : "這個年級目前沒有未過期的待辦事項。";
+      empty.textContent = current === 0 ? "目前沒有待辦事項。" : "這個年級目前沒有待辦事項。";
     }
     list.appendChild(empty);
-  } else if (calendar){
-    renderCalendar(list, entries, today, WEEK_COUNTS[viewMode]);
-  } else {
-    renderWeekly(list, entries, today);
+  } else if (normalEntries.length){
+    if (calendar){
+      renderCalendar(list, normalEntries, today, WEEK_COUNTS[viewMode]);
+    } else {
+      renderWeekly(list, normalEntries, today);
+    }
   }
   document.getElementById("count").textContent = dataState === "ready"
     ? "目前顯示 " + shown + " 項" + (current === 0 ? "（全部年級）" : "（" + LABELS[current] + "年級）") +
@@ -1190,6 +1435,75 @@ function setExpandAll(all){
     showHidden = !showHidden;
     render();
   });
+  /* 「＋新增」：使用者自己的待辦存裝置 localStorage（dayou-todo-custom-v1），
+     與資料檔待辦一起顯示，資料更新不會清除。 */
+  var addDialog = document.getElementById("addDialog");
+  var addButton = document.getElementById("addCustom");
+  var addDate = document.getElementById("addDate");
+  var addTime = document.getElementById("addTime");
+  var addTimeEnd = document.getElementById("addTimeEnd");
+  var addMatter = document.getElementById("addMatter");
+  var addError = document.getElementById("addError");
+  function closeAddDialog(){
+    addDialog.hidden = true;
+    addButton.focus();
+  }
+  addButton.addEventListener("click", function(){
+    addDate.value = taipeiToday();
+    addTime.value = "";
+    addTimeEnd.value = "";
+    addMatter.value = "";
+    addError.hidden = true;
+    addDialog.hidden = false;
+    addMatter.focus();
+  });
+  document.getElementById("addCancel").addEventListener("click", closeAddDialog);
+  document.getElementById("addOk").addEventListener("click", function(){
+    var due = addDate.value;
+    var time = addTime.value;
+    var timeEnd = addTimeEnd.value;
+    var matter = addMatter.value.trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(due) || !matter ||
+        (time && !/^\d{2}:\d{2}$/.test(time)) ||
+        (timeEnd && !/^\d{2}:\d{2}$/.test(timeEnd)) ||
+        (timeEnd && !time)){
+      addError.textContent = (timeEnd && !time)
+        ? "填結束時間時也要填開始時間。" : "請填日期和事項。";
+      addError.hidden = false;
+      return;
+    }
+    customItems.push({
+      due: due,
+      time: time || null,
+      timeEnd: timeEnd || null,
+      grades: null,
+      date: dayLabel(due),
+      tag: "[自訂]",
+      matter: matter,
+      short: matter.slice(0, 12),
+      source: "(自訂)",
+      url: null,
+      customId: "c" + Date.now().toString(36) + "-" +
+        Math.floor(Math.random() * 1e9).toString(36)
+    });
+    saveStoredItems(CUSTOM_STORAGE_KEY, customItems);
+    closeAddDialog();
+    render();
+    window.scrollTo(0, 0);
+  });
+  /* 事項是多列 textarea，Enter 換行不送出；時間欄 Enter 仍送出。 */
+  addTime.addEventListener("keydown", function(ev){
+    if (ev.key === "Enter") document.getElementById("addOk").click();
+  });
+  addTimeEnd.addEventListener("keydown", function(ev){
+    if (ev.key === "Enter") document.getElementById("addOk").click();
+  });
+  addDialog.addEventListener("click", function(ev){
+    if (ev.target === addDialog) closeAddDialog();
+  });
+  document.addEventListener("keydown", function(ev){
+    if (ev.key === "Escape" && !addDialog.hidden) closeAddDialog();
+  });
   /* 「重置」先跳確認視窗，確定才清除所有隱藏勾選，取消不動作。 */
   var resetConfirm = document.getElementById("resetConfirm");
   var resetButton = document.getElementById("resetHidden");
@@ -1215,6 +1529,23 @@ function setExpandAll(all){
   });
   document.addEventListener("keydown", function(ev){
     if (ev.key === "Escape" && !resetConfirm.hidden) closeResetConfirm();
+  });
+  var deleteConfirm = document.getElementById("deleteConfirm");
+  function closeDeleteConfirm(){
+    deleteConfirm.hidden = true;
+    pendingDeleteId = null;
+  }
+  document.getElementById("deleteCancel").addEventListener("click", closeDeleteConfirm);
+  document.getElementById("deleteOk").addEventListener("click", function(){
+    var id = pendingDeleteId;
+    closeDeleteConfirm();
+    if (id) deleteCustom(id);
+  });
+  deleteConfirm.addEventListener("click", function(ev){
+    if (ev.target === deleteConfirm) closeDeleteConfirm();
+  });
+  document.addEventListener("keydown", function(ev){
+    if (ev.key === "Escape" && !deleteConfirm.hidden) closeDeleteConfirm();
   });
   var row = document.getElementById("filters");
   LABELS.forEach(function(label, i){
