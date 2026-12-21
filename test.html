@@ -315,6 +315,31 @@
   .confirm-cancel{border:1px solid var(--line);background:var(--surface);color:var(--accent)}
   .confirm-ok{border:1px solid var(--accent);background:var(--accent);color:#ffffff}
   .confirm-actions button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .confirm-actions .spacer{flex:1}
+  /* 個人編輯／拖曳（test 版新功能）：只影響這台裝置，不寫回資料檔 */
+  .card,.mini{-webkit-touch-callout:none}
+  .mini-head{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  .edited-badge{color:var(--accent);background:var(--tag-soft)}
+  body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
+  body.dragging .card,body.dragging .mini{touch-action:none}
+  .drag-source{opacity:.35 !important}
+  .drag-ghost{
+    position:fixed;z-index:60;pointer-events:none;margin:0;
+    opacity:.94;border:2px solid var(--accent);
+    box-shadow:0 14px 36px rgba(22,38,46,.35);
+    max-height:210px;overflow:hidden;
+  }
+  .drop-target{outline:3px solid var(--accent);outline-offset:2px;background:var(--tag-soft) !important;border-radius:12px}
+  .toast{
+    position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    z-index:70;max-width:92vw;text-align:center;
+    background:var(--accent);color:#ffffff;
+    padding:10px 18px;border-radius:999px;
+    font-size:15px;font-weight:700;line-height:1.5;
+    box-shadow:0 8px 28px rgba(22,38,46,.3);
+  }
+  .toast[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -346,6 +371,7 @@
     <p id="dataMeta"></p>
     <p>每項最後的 (出處)，有連結者可點按，連到原始會議紀錄頁面。每張卡片右下有「複製」按鍵（週曆短卡展開後也有），點按可複製該項完整一行（日期含星期與時間、年級標籤、完整事項、出處；[原紀錄未註明年級]複製為[全校]），方便貼到 LINE 或文件，複製成功按鍵會短暫顯示「已複製」。</p>
     <p>新增待辦：點上方「＋新增」可加入自己的待辦（日期＋事項，開始／結束時間可選填），存在這台裝置的瀏覽器裡，不會因待辦資料更新被清除；自訂項目標示[自訂]，卡片右下有「刪除」可移除。</p>
+    <p>個人編輯與拖曳：每張卡片右下有「編輯」可改日期、開始／結束時間與內容（自訂待辦直接改本身），改過的卡片會標「已修改」，在編輯視窗可「還原」回原內容；也可以壓住卡片拖到其他天放開（手機長按約0.4秒後拖曳，電腦滑鼠按住拖曳），日期就改到那天。編輯與拖曳只存在這台裝置的瀏覽器裡，不會改到公開資料，別人看不到，資料更新也不會被清除；換裝置或清除瀏覽器資料後會消失。「持續／待通過」事項沒有日期，不能拖曳，但可用編輯指定日期。</p>
     <p>過期項目：到期日已過的項目顯示在清單最前面「已過期」段並標示「過期x天」，同時存入這台裝置，之後即使資料檔移除該項仍會顯示；勾選（完成）且過期滿7天的項目會自動清除不再顯示，沒勾選的過期項目會一直保留提醒。「持續」與「待通過」項目保留到 2027-07-31，屆期隱藏。</p>
   </div>
 </main>
@@ -381,12 +407,52 @@
     </div>
   </div>
 </div>
+<div class="confirm-backdrop" id="editDialog" hidden>
+  <div class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="editDialogTitle">
+    <p id="editDialogTitle">編輯待辦（只改這台裝置）</p>
+    <div class="add-form">
+      <div class="add-row">
+        <label for="editDate">日期</label>
+        <input type="date" id="editDate">
+      </div>
+      <div class="add-times">
+        <div class="add-field">
+          <label for="editTime">開始時間（可留空）</label>
+          <input type="time" id="editTime">
+        </div>
+        <div class="add-field">
+          <label for="editTimeEnd">結束時間（可留空）</label>
+          <input type="time" id="editTimeEnd">
+        </div>
+      </div>
+      <label for="editMatter">事項</label>
+      <textarea id="editMatter" rows="3" maxlength="500"></textarea>
+      <p class="add-error" id="editError" hidden>請填日期和事項。</p>
+    </div>
+    <div class="confirm-actions">
+      <button type="button" class="confirm-cancel" id="editRestore" hidden>還原</button>
+      <span class="spacer"></span>
+      <button type="button" class="confirm-cancel" id="editCancel">取消</button>
+      <button type="button" class="confirm-ok" id="editOk">儲存</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
 <div class="confirm-backdrop" id="resetConfirm" hidden>
   <div class="confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="resetConfirmText">
     <p id="resetConfirmText">確定要清除所有隱藏勾選嗎？</p>
     <div class="confirm-actions">
       <button type="button" class="confirm-cancel" id="resetCancel">取消</button>
       <button type="button" class="confirm-ok" id="resetOk">確定</button>
+    </div>
+  </div>
+</div>
+<div class="confirm-backdrop" id="deleteConfirm" hidden>
+  <div class="confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="deleteConfirmText">
+    <p id="deleteConfirmText">確定要刪除這筆自訂待辦嗎？</p>
+    <div class="confirm-actions">
+      <button type="button" class="confirm-cancel" id="deleteCancel">取消</button>
+      <button type="button" class="confirm-ok" id="deleteOk">確定</button>
     </div>
   </div>
 </div>
@@ -481,9 +547,123 @@ function saveStoredItems(key, items){
 }
 var customItems = loadStoredItems(CUSTOM_STORAGE_KEY);
 var expiredItems = loadStoredItems(EXPIRED_STORAGE_KEY);
+/* 個人編輯存裝置 localStorage（dayou-todo-edits-v1）：key 為原卡 id
+   （算法同勾選隱藏的 itemId，不變），value 為改後欄位
+   {due,date,time,timeEnd,matter,short}。只影響這台裝置，
+   不寫回 data.json；資料更新、頁面重開都保留，勾選狀態不亂。
+   自訂待辦編輯直接改 customItems 本身，不進 edits。 */
+var EDITS_STORAGE_KEY = "dayou-todo-edits-v1";
+function loadEdits(){
+  try {
+    var raw = window.localStorage.getItem(EDITS_STORAGE_KEY);
+    if (!raw) return {};
+    var obj = JSON.parse(raw);
+    if (!obj || typeof obj !== "object") return {};
+    var out = {};
+    Object.keys(obj).forEach(function(id){
+      var e = obj[id];
+      if (e && typeof e.due === "string" && typeof e.date === "string" &&
+          typeof e.matter === "string"){
+        out[id] = e;
+      }
+    });
+    return out;
+  } catch (e) {
+    return {};
+  }
+}
+function saveEdits(){
+  try {
+    if (Object.keys(edits).length){
+      window.localStorage.setItem(EDITS_STORAGE_KEY, JSON.stringify(edits));
+    } else {
+      window.localStorage.removeItem(EDITS_STORAGE_KEY);
+    }
+  } catch (e) {}
+}
+var edits = loadEdits();
+/* 套用個人編輯：回傳改後內容的副本（原項目不動），標 _edited 與
+   _origId（原卡 id），entryId 以 _origId 為準，勾選／展開狀態延續。 */
+function applyEdit(item){
+  if (item.customId) return item;
+  var id = item._origId || itemId(item);
+  var e = edits[id];
+  if (!e) return item;
+  var out = {};
+  Object.keys(item).forEach(function(k){ out[k] = item[k]; });
+  out.due = e.due;
+  out.date = e.date;
+  out.time = e.time || null;
+  out.timeEnd = e.timeEnd || null;
+  out.matter = e.matter;
+  if (e.short) out.short = e.short;
+  out._origId = id;
+  out._edited = true;
+  return out;
+}
+function findRawItem(id){
+  var pools = [ITEMS, expiredItems, customItems];
+  for (var i = 0; i < pools.length; i++){
+    for (var j = 0; j < pools[i].length; j++){
+      if (entryId(pools[i][j]) === id) return pools[i][j];
+    }
+  }
+  return null;
+}
+/* 編輯過的項目把原內容備份進裝置（同過期儲存），之後資料檔移除
+   該項，個人改過的卡片仍留在這台裝置上。 */
+function backupEdited(id){
+  var raw = null;
+  ITEMS.forEach(function(item){ if (entryId(item) === id) raw = item; });
+  if (!raw) return;
+  var exists = expiredItems.some(function(item){ return entryId(item) === id; });
+  if (exists) return;
+  var rec = {};
+  Object.keys(raw).forEach(function(k){ rec[k] = raw[k]; });
+  rec._origId = id;
+  expiredItems.push(rec);
+  saveStoredItems(EXPIRED_STORAGE_KEY, expiredItems);
+}
+function saveEditFor(entry, fields){
+  if (entry.item.customId){
+    customItems.forEach(function(item){
+      if (entryId(item) === entry.id){
+        item.due = fields.due;
+        item.date = fields.date;
+        item.time = fields.time;
+        item.timeEnd = fields.timeEnd;
+        item.matter = fields.matter;
+        item.short = fields.short;
+      }
+    });
+    saveStoredItems(CUSTOM_STORAGE_KEY, customItems);
+  } else {
+    edits[entry.id] = fields;
+    saveEdits();
+    backupEdited(entry.id);
+  }
+  render();
+}
+function restoreEdit(id){
+  delete edits[id];
+  saveEdits();
+  /* 原內容未過期且仍在資料檔中時，移除編輯時備份的裝置副本，
+     避免資料檔日後移除該項時原卡又冒出來；原內容已過期者保留，
+     還原後照已過期段邏輯顯示。 */
+  var raw = findRawItem(id);
+  var inData = ITEMS.some(function(item){ return entryId(item) === id; });
+  if (raw && inData && overdueDays(raw, taipeiToday()) === 0){
+    expiredItems = expiredItems.filter(function(item){
+      return entryId(item) !== id;
+    });
+    saveStoredItems(EXPIRED_STORAGE_KEY, expiredItems);
+  }
+  render();
+}
 /* 項目 id：自訂項目用建立時產生的 customId（避免同日同內容撞 id），
    其餘沿用既有 itemId 算法，勾選狀態延續。 */
 function entryId(item){
+  if (item._origId) return item._origId;
   return item.customId ? item.customId : itemId(item);
 }
 function overdueDays(item, today){
@@ -497,12 +677,12 @@ function overdueDays(item, today){
 function cleanupStored(today){
   var changedCustom = false, changedExpired = false;
   customItems = customItems.filter(function(item){
-    var drop = !!hiddenIds[entryId(item)] && overdueDays(item, today) >= 7;
+    var drop = !!hiddenIds[entryId(item)] && overdueDays(applyEdit(item), today) >= 7;
     if (drop) changedCustom = true;
     return !drop;
   });
   expiredItems = expiredItems.filter(function(item){
-    var drop = !!hiddenIds[entryId(item)] && overdueDays(item, today) >= 7;
+    var drop = !!hiddenIds[entryId(item)] && overdueDays(applyEdit(item), today) >= 7;
     if (drop) changedExpired = true;
     return !drop;
   });
@@ -516,8 +696,14 @@ function storeExpired(today){
   expiredItems.forEach(function(item){ byId[entryId(item)] = item; });
   var changed = false;
   ITEMS.forEach(function(item){
-    if (overdueDays(item, today) > 0){
-      byId[entryId(item)] = item;
+    var eff = applyEdit(item);
+    /* 改後已過期、或有個人編輯的項目，原內容存入裝置，
+       資料檔移除後個人卡片仍保留（顯示改後內容）。 */
+    if (overdueDays(eff, today) > 0 || eff._edited){
+      var rec = {};
+      Object.keys(item).forEach(function(k){ rec[k] = item[k]; });
+      rec._origId = entryId(item);
+      byId[entryId(item)] = rec;
       changed = true;
     }
   });
@@ -536,7 +722,7 @@ function allItems(){
     var id = entryId(item);
     if (seen[id]) return;
     seen[id] = true;
-    out.push(item);
+    out.push(applyEdit(item));
   });
   return out;
 }
@@ -546,6 +732,13 @@ function deleteCustom(id){
   delete hiddenIds[id];
   saveHidden();
   render();
+}
+/* 「刪除」先跳確認視窗，確定才刪除自訂待辦，取消不刪。 */
+var pendingDeleteId = null;
+function openDeleteConfirm(id){
+  pendingDeleteId = id;
+  document.getElementById("deleteConfirm").hidden = false;
+  document.getElementById("deleteCancel").focus();
 }
 
 /* 穩定 id：由到期日＋日期＋年級標籤＋項目內容計算，不依排序或位置，
@@ -746,11 +939,344 @@ function copyToClipboard(text, done){
     done(fallbackCopy(text));
   }
 }
-function makeCard(entry, today){
+/* 項目時間：自訂／編輯過的存 time、timeEnd 欄位；資料檔項目從
+   日期文字取（如 08:30~10:30）。回傳 {time, timeEnd}，無時間為空字串。 */
+function padTime(t){
+  var p = t.split(":");
+  return (p[0].length < 2 ? "0" : "") + p[0] + ":" + p[1];
+}
+function itemTimes(item){
+  if (item.time && /^\d{2}:\d{2}$/.test(item.time)){
+    return { time: item.time,
+      timeEnd: (item.timeEnd && /^\d{2}:\d{2}$/.test(item.timeEnd)) ? item.timeEnd : "" };
+  }
+  var m = item.date.match(/(\d{1,2}:\d{2})(?:~(\d{1,2}:\d{2}))?/);
+  if (!m) return { time: "", timeEnd: "" };
+  return { time: padTime(m[1]), timeEnd: m[2] ? padTime(m[2]) : "" };
+}
+/* 編輯後日期文字的年份：與今年不同才加年份前綴（如 2027/1/13(三)）。 */
+function labelFor(iso){
+  var y = iso.slice(0, 4);
+  return (y !== taipeiToday().slice(0, 4) ? y + "/" : "") + dayLabel(iso);
+}
+/* 單日項目日期文字的尾綴（前／放學前／第三節／下午／該週等），
+   改日期時保留；只有年月（如 2027/2月）者無尾綴。 */
+function dateSuffix(item){
+  if (!parseItemDates(item).length) return "";
+  var t = item.date
+    .replace(/^(?:\d{4}\/)?\d{1,2}\/\d{1,2}\([一二三四五六日]\)/, "")
+    .replace(/^\s*\d{1,2}:\d{2}(~\d{1,2}:\d{2})?/, "")
+    .trim();
+  return t;
+}
+/* 由新開始日算出改後欄位：到期日隨開始日同天數平移（跨日範圍、
+   多次日期整組平移，期間長度不變）；持續／待通過指定日期後
+   成為該日到期。內容有改時短標題取內容前段，沒改保留原短標題。 */
+function buildEditedFields(eff, newAnchor, time, timeEnd, matter){
+  var short = matter !== eff.matter.trim()
+    ? matter.slice(0, 12) : (eff.short || matter.slice(0, 12));
+  if (eff.due === "持續" || eff.due === "待通過"){
+    return { due: newAnchor, date: labelFor(newAnchor),
+      time: time || null, timeEnd: timeEnd || null, matter: matter, short: short };
+  }
+  var today = taipeiToday();
+  var delta = dayDiff(anchorDate(eff, today), newAnchor);
+  var due = addDays(eff.due, delta);
+  var dates = parseItemDates(eff);
+  var dateTextNew;
+  if (dates.length > 1 && eff.date.indexOf("、") !== -1){
+    dateTextNew = dates.map(function(d){ return labelFor(addDays(d, delta)); }).join("、");
+  } else if (dates.length > 1 && eff.date.indexOf("~") !== -1){
+    dateTextNew = labelFor(newAnchor) + "~" + dayLabel(due);
+  } else {
+    dateTextNew = labelFor(newAnchor) + dateSuffix(eff);
+  }
+  return { due: due, date: dateTextNew,
+    time: time || null, timeEnd: timeEnd || null, matter: matter, short: short };
+}
+/* 編輯對話框：改日期／開始結束時間／內容，只存這台裝置；
+   已修改者可還原。持續／待通過日期可留空（維持持續），
+   填了日期就變成該日到期；原本持續、後來指定日期者，
+   清空日期可回到持續。 */
+var pendingEditEntry = null;
+var pendingEditInitial = "";
+function openEditDialog(entry){
+  pendingEditEntry = entry;
+  var eff = entry.item;
+  var persistent = eff.due === "持續" || eff.due === "待通過";
+  var times = itemTimes(eff);
+  document.getElementById("editDialogTitle").textContent = eff.customId
+    ? "編輯自訂待辦" : "編輯待辦（只改這台裝置）";
+  document.getElementById("editDate").value =
+    persistent ? "" : anchorDate(eff, taipeiToday());
+  document.getElementById("editTime").value = times.time;
+  document.getElementById("editTimeEnd").value = times.timeEnd;
+  document.getElementById("editMatter").value = eff.matter.trim();
+  document.getElementById("editError").hidden = true;
+  document.getElementById("editRestore").hidden = !(eff._edited && !eff.customId);
+  pendingEditInitial = JSON.stringify([
+    document.getElementById("editDate").value, times.time, times.timeEnd,
+    eff.matter.trim()]);
+  document.getElementById("editDialog").hidden = false;
+  document.getElementById("editMatter").focus();
+}
+function closeEditDialog(){
+  document.getElementById("editDialog").hidden = true;
+  pendingEditEntry = null;
+}
+function submitEditDialog(){
+  if (!pendingEditEntry) return;
+  var entry = pendingEditEntry;
+  var eff = entry.item;
+  var raw = findRawItem(entry.id) || eff;
+  var date = document.getElementById("editDate").value;
+  var time = document.getElementById("editTime").value;
+  var timeEnd = document.getElementById("editTimeEnd").value;
+  var matter = document.getElementById("editMatter").value.trim();
+  var err = document.getElementById("editError");
+  var rawPersistent = raw.due === "持續" || raw.due === "待通過";
+  if (!matter || (!date && !rawPersistent) ||
+      (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) ||
+      (time && !/^\d{2}:\d{2}$/.test(time)) ||
+      (timeEnd && !/^\d{2}:\d{2}$/.test(timeEnd)) ||
+      (timeEnd && !time)){
+    err.textContent = (timeEnd && !time)
+      ? "填結束時間時也要填開始時間。" : "請填日期和事項。";
+    err.hidden = false;
+    return;
+  }
+  if (JSON.stringify([date, time, timeEnd, matter]) === pendingEditInitial){
+    closeEditDialog();
+    return;
+  }
+  var fields;
+  if (!date){
+    fields = { due: raw.due, date: raw.date, time: null, timeEnd: null,
+      matter: matter,
+      short: matter !== eff.matter.trim() ? matter.slice(0, 12)
+        : (eff.short || matter.slice(0, 12)) };
+  } else {
+    fields = buildEditedFields(eff, date, time, timeEnd, matter);
+  }
+  closeEditDialog();
+  saveEditFor(entry, fields);
+  showToast(eff.customId ? "自訂待辦已更新。"
+    : "已修改，只影響這台裝置。");
+}
+var toastTimer = null;
+function showToast(msg){
+  var toast = document.getElementById("toast");
+  toast.textContent = msg;
+  toast.hidden = false;
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toast.hidden = true; }, 2600);
+}
+/* 拖曳移動：壓住卡片拖到其他天放開，日期改到那天（等同編輯日期，
+   存同一套個人編輯；自訂待辦直接改本身）。
+   - 手機：長按約0.4秒進入拖曳（震動回饋），短按維持展開／勾選；
+     長按前移動視為捲動，不誤觸。拖曳中靠近畫面上下緣自動捲動。
+   - 電腦：滑鼠按住移動超過門檻即拖曳。
+   - 放下目標：日期段落標題、該日卡片、週曆格子（data-drop-date），
+     目標高亮；放開在原日期或目標外取消。
+   - 持續／待通過無日期：不拖曳，長按／拖動時提示改用編輯。 */
+var dragState = null;
+var suppressNextClick = false;
+function armSuppressClick(){
+  suppressNextClick = true;
+  setTimeout(function(){ suppressNextClick = false; }, 700);
+}
+function setupDrag(el, entry){
+  el.addEventListener("pointerdown", function(ev){
+    startDragCandidate(ev, el, entry);
+  });
+}
+function startDragCandidate(ev, el, entry){
+  if (dragState) return;
+  if (typeof ev.button === "number" && ev.button !== 0) return;
+  var t = ev.target;
+  if (t.closest && t.closest("a,input,label,textarea,select,.copy-btn,.delete-btn,.edit-btn")) return;
+  if (t.closest && t.closest("button") && !t.closest(".mini-head")) return;
+  dragState = {
+    el: el, entry: entry, pointerId: ev.pointerId,
+    pointerType: ev.pointerType || "mouse",
+    startX: ev.clientX, startY: ev.clientY,
+    lastX: ev.clientX, lastY: ev.clientY,
+    active: false, ghost: null, targetEl: null, targetDate: null,
+    timer: null, raf: null,
+    persistent: entry.item.due === "持續" || entry.item.due === "待通過"
+  };
+  if (dragState.pointerType !== "mouse"){
+    var st = dragState;
+    st.timer = setTimeout(function(){
+      if (dragState === st && !st.active) activateDrag(st);
+    }, 400);
+  }
+  window.addEventListener("pointermove", onDragMove);
+  window.addEventListener("pointerup", onDragEnd);
+  window.addEventListener("pointercancel", onDragCancel);
+}
+function cleanupDragListeners(){
+  window.removeEventListener("pointermove", onDragMove);
+  window.removeEventListener("pointerup", onDragEnd);
+  window.removeEventListener("pointercancel", onDragCancel);
+}
+function endDragCandidate(){
+  if (!dragState) return;
+  if (dragState.timer) clearTimeout(dragState.timer);
+  if (dragState.raf) cancelAnimationFrame(dragState.raf);
+  if (dragState.ghost && dragState.ghost.parentNode){
+    dragState.ghost.parentNode.removeChild(dragState.ghost);
+  }
+  if (dragState.targetEl) dragState.targetEl.classList.remove("drop-target");
+  dragState.el.classList.remove("drag-source");
+  document.body.classList.remove("dragging");
+  dragState = null;
+  cleanupDragListeners();
+}
+function activateDrag(st){
+  if (st.persistent){
+    armSuppressClick();
+    if (navigator.vibrate) navigator.vibrate(30);
+    showToast("持續／待通過事項沒有日期，不能拖曳；可用「編輯」指定日期。");
+    endDragCandidate();
+    return;
+  }
+  st.active = true;
+  document.body.classList.add("dragging");
+  var rect = st.el.getBoundingClientRect();
+  var ghost = st.el.cloneNode(true);
+  ghost.classList.add("drag-ghost");
+  ghost.classList.remove("drag-source");
+  ghost.style.left = rect.left + "px";
+  ghost.style.top = rect.top + "px";
+  ghost.style.width = rect.width + "px";
+  document.body.appendChild(ghost);
+  st.ghost = ghost;
+  st.el.classList.add("drag-source");
+  if (navigator.vibrate) navigator.vibrate(30);
+  moveGhost(st);
+  updateDropTarget(st);
+  dragScrollLoop(st);
+}
+function moveGhost(st){
+  if (!st.ghost) return;
+  st.ghost.style.transform = "translate(" +
+    (st.lastX - st.startX) + "px," + (st.lastY - st.startY) + "px)";
+}
+function dragBaseDate(entry){
+  return entry.displayDate || anchorDate(entry.item, taipeiToday());
+}
+function updateDropTarget(st){
+  var found = null;
+  var under = document.elementFromPoint(st.lastX, st.lastY);
+  if (under && under.closest){
+    found = under.closest("[data-drop-date]");
+  }
+  if (found && (found === st.el || st.el.contains(found))) found = null;
+  var date = found ? found.getAttribute("data-drop-date") : null;
+  if (!date || date === dragBaseDate(st.entry)){
+    found = null;
+    date = null;
+  }
+  if (st.targetEl && st.targetEl !== found){
+    st.targetEl.classList.remove("drop-target");
+  }
+  st.targetEl = found;
+  st.targetDate = date;
+  if (found) found.classList.add("drop-target");
+}
+function dragScrollLoop(st){
+  if (!st.active || dragState !== st) return;
+  var edge = 72;
+  var dy = 0;
+  if (st.lastY < edge) dy = -14;
+  else if (st.lastY > window.innerHeight - edge) dy = 14;
+  if (dy){
+    window.scrollBy(0, dy);
+    updateDropTarget(st);
+  }
+  st.raf = requestAnimationFrame(function(){ dragScrollLoop(st); });
+}
+function onDragMove(ev){
+  var st = dragState;
+  if (!st || ev.pointerId !== st.pointerId) return;
+  st.lastX = ev.clientX;
+  st.lastY = ev.clientY;
+  if (!st.active){
+    var dx = ev.clientX - st.startX, dy = ev.clientY - st.startY;
+    var dist = Math.sqrt(dx * dx + dy * dy);
+    if (st.pointerType !== "mouse"){
+      /* 長按前移動：視為捲動，取消拖曳候選，不誤觸。 */
+      if (dist > 10) endDragCandidate();
+    } else if (dist > 8){
+      activateDrag(st);
+    }
+    return;
+  }
+  moveGhost(st);
+  updateDropTarget(st);
+}
+function applyMove(entry, targetDate){
+  var eff = entry.item;
+  var today = taipeiToday();
+  var delta = dayDiff(dragBaseDate(entry), targetDate);
+  var newAnchor = addDays(anchorDate(eff, today), delta);
+  var times = itemTimes(eff);
+  var fields = buildEditedFields(eff, newAnchor, times.time, times.timeEnd,
+    eff.matter.trim());
+  saveEditFor(entry, fields);
+  showToast("已移到 " + dayLabel(targetDate) + "，只影響這台裝置。");
+}
+function onDragEnd(ev){
+  var st = dragState;
+  if (!st || ev.pointerId !== st.pointerId) return;
+  if (!st.active){
+    endDragCandidate();
+    return;
+  }
+  var targetDate = st.targetDate;
+  var entry = st.entry;
+  armSuppressClick();
+  endDragCandidate();
+  if (targetDate) applyMove(entry, targetDate);
+}
+function onDragCancel(ev){
+  var st = dragState;
+  if (!st || ev.pointerId !== st.pointerId) return;
+  if (st.active) armSuppressClick();
+  endDragCandidate();
+}
+/* 只抑制拖曳放開後緊接著產生的那一次 click（避免短卡展開／收起），
+   之後的正常點按不受影響。 */
+document.addEventListener("click", function(ev){
+  if (!suppressNextClick) return;
+  suppressNextClick = false;
+  var t = ev.target;
+  /* 只抑制落在卡片本體的 click；工具列／對話框／卡片內按鍵的
+     正常點按不擋。 */
+  if (t.closest && t.closest(".card,.mini") &&
+      !t.closest("button,a,input,label")){
+    ev.preventDefault();
+    ev.stopPropagation();
+  }
+}, true);
+document.addEventListener("touchmove", function(ev){
+  if (dragState && dragState.active) ev.preventDefault();
+}, { passive: false });
+document.addEventListener("contextmenu", function(ev){
+  if ((dragState && dragState.active) || suppressNextClick){
+    ev.preventDefault();
+  }
+}, true);
+function makeCard(entry, today, inMini){
   var item = entry.item, id = entry.id, isHidden = entry.isHidden;
   var card = document.createElement("article");
   card.className = "card" + (isHidden ? " is-hidden" : "") +
     (overdueDays(item, today) > 0 ? " is-overdue" : "");
+  if (item.due !== "持續" && item.due !== "待通過"){
+    card.setAttribute("data-drop-date",
+      entry.displayDate || anchorDate(item, today));
+  }
   var row1 = document.createElement("div"); row1.className = "row1";
   var label = document.createElement("label"); label.className = "check";
   var box = document.createElement("input");
@@ -769,6 +1295,12 @@ function makeCard(entry, today){
     badge.className = "remain";
     badge.textContent = "已隱藏";
     row1.appendChild(badge);
+  }
+  if (item._edited){
+    var editedBadge = document.createElement("span");
+    editedBadge.className = "remain edited-badge";
+    editedBadge.textContent = "已修改";
+    row1.appendChild(editedBadge);
   }
   if (item.due !== "持續" && item.due !== "待通過"){
     var left = dayDiff(today, item.due);
@@ -853,6 +1385,16 @@ function makeCard(entry, today){
       }, 1600);
     });
   });
+  var editBtn = document.createElement("button");
+  editBtn.type = "button";
+  editBtn.className = "copy-btn edit-btn";
+  editBtn.textContent = "編輯";
+  editBtn.setAttribute("aria-label", "編輯此項：" + copyLine(item));
+  editBtn.addEventListener("click", function(ev){
+    ev.stopPropagation();
+    openEditDialog(entry);
+  });
+  foot.appendChild(editBtn);
   foot.appendChild(copyBtn);
   if (item.customId){
     var delBtn = document.createElement("button");
@@ -862,11 +1404,12 @@ function makeCard(entry, today){
     delBtn.setAttribute("aria-label", "刪除自訂待辦：" + dateText(item) + displayTag(item) + matterText(item));
     delBtn.addEventListener("click", function(ev){
       ev.stopPropagation();
-      deleteCustom(id);
+      openDeleteConfirm(id);
     });
     foot.appendChild(delBtn);
   }
   card.appendChild(foot);
+  if (!inMini) setupDrag(card, entry);
   return card;
 }
 function sectionHead(title, rangeText){
@@ -916,6 +1459,7 @@ function renderWeekly(list, entries, today){
       place = item.due <= semesterEnd ? item.due : today;
     }
     entry.place = place;
+    entry.displayDate = place;
     if (!weekCount || place > semesterEnd){
       later.push(entry);
       return;
@@ -932,6 +1476,7 @@ function renderWeekly(list, entries, today){
   function appendDayHead(labelText, day){
     var head = document.createElement("div");
     head.className = "day-head";
+    if (day) head.setAttribute("data-drop-date", day);
     var label = document.createElement("span");
     label.textContent = (day === today ? "★" : "") + labelText;
     head.appendChild(label);
@@ -1057,6 +1602,10 @@ function makeMiniCard(entry, today, showDate){
   var mini = document.createElement("div");
   mini.className = "mini" + (entry.isHidden ? " is-hidden" : "") +
     (overdueDays(item, today) > 0 ? " is-overdue" : "");
+  if (item.due !== "持續" && item.due !== "待通過"){
+    mini.setAttribute("data-drop-date",
+      entry.displayDate || entry.anchor || anchorDate(item, today));
+  }
   var head = document.createElement("button");
   head.type = "button";
   head.className = "mini-head";
@@ -1077,6 +1626,12 @@ function makeMiniCard(entry, today, showDate){
     badge.textContent = "已隱藏";
     head.appendChild(badge);
   }
+  if (item._edited){
+    var editedBadge = document.createElement("span");
+    editedBadge.className = "remain edited-badge";
+    editedBadge.textContent = "已修改";
+    head.appendChild(editedBadge);
+  }
   if (overdueDays(item, today) > 0){
     var odBadge = document.createElement("span");
     odBadge.className = "remain overdue";
@@ -1084,9 +1639,10 @@ function makeMiniCard(entry, today, showDate){
     head.appendChild(odBadge);
   }
   mini.appendChild(head);
-  if (expanded) mini.appendChild(makeCard(entry, today));
+  if (expanded) mini.appendChild(makeCard(entry, today, true));
+  setupDrag(mini, entry);
   mini.addEventListener("click", function(ev){
-    if (ev.target.closest && ev.target.closest("a,input,label,.copy-btn,.delete-btn")) return;
+    if (ev.target.closest && ev.target.closest("a,input,label,.copy-btn,.delete-btn,.edit-btn")) return;
     expandedIds[id] = !expanded;
     render();
   });
@@ -1130,6 +1686,7 @@ function renderCalendar(list, entries, today, weekCount){
     if (place < thisSun){
       place = (rangeEnd && item.due > rangeEnd) ? today : item.due;
     }
+    entry.displayDate = place;
     var wi = Math.floor(dayDiff(thisSun, place) / 7);
     if (!byWeek[wi]) byWeek[wi] = {};
     if (!byWeek[wi][place]) byWeek[wi][place] = [];
@@ -1157,6 +1714,7 @@ function renderCalendar(list, entries, today, weekCount){
       var day = addDays(start, i);
       var cell = document.createElement("div");
       cell.className = "cal-cell" + (day === today ? " today" : "");
+      cell.setAttribute("data-drop-date", day);
       var head = document.createElement("div");
       head.className = "cal-day";
       var label = document.createElement("span");
@@ -1189,6 +1747,7 @@ function renderCalendar(list, entries, today, weekCount){
     var laterGrid = document.createElement("div");
     laterGrid.className = "mini-grid direct";
     later.forEach(function(entry){
+      entry.displayDate = entry.anchor;
       laterGrid.appendChild(makeMiniCard(entry, today, true));
     });
     list.appendChild(laterGrid);
@@ -1319,6 +1878,9 @@ function render(){
      版短卡），不被週次分段藏掉；其餘照原檢視排法。 */
   var overdueEntries = entries.filter(function(e){ return overdueDays(e.item, today) > 0; });
   var normalEntries = entries.filter(function(e){ return overdueDays(e.item, today) === 0; });
+  overdueEntries.forEach(function(entry){
+    entry.displayDate = anchorDate(entry.item, today);
+  });
   overdueEntries.sort(function(a, b){
     if (a.item.due !== b.item.due) return a.item.due < b.item.due ? -1 : 1;
     return a.index - b.index;
@@ -1488,6 +2050,24 @@ function setExpandAll(all){
   document.addEventListener("keydown", function(ev){
     if (ev.key === "Escape" && !addDialog.hidden) closeAddDialog();
   });
+  /* 「編輯」對話框：儲存／還原／取消，點背景或 Esc 取消。 */
+  var editDialog = document.getElementById("editDialog");
+  document.getElementById("editCancel").addEventListener("click", closeEditDialog);
+  document.getElementById("editOk").addEventListener("click", submitEditDialog);
+  document.getElementById("editRestore").addEventListener("click", function(){
+    var entry = pendingEditEntry;
+    closeEditDialog();
+    if (entry){
+      restoreEdit(entry.id);
+      showToast("已還原原內容。");
+    }
+  });
+  editDialog.addEventListener("click", function(ev){
+    if (ev.target === editDialog) closeEditDialog();
+  });
+  document.addEventListener("keydown", function(ev){
+    if (ev.key === "Escape" && !editDialog.hidden) closeEditDialog();
+  });
   /* 「重置」先跳確認視窗，確定才清除所有隱藏勾選，取消不動作。 */
   var resetConfirm = document.getElementById("resetConfirm");
   var resetButton = document.getElementById("resetHidden");
@@ -1513,6 +2093,23 @@ function setExpandAll(all){
   });
   document.addEventListener("keydown", function(ev){
     if (ev.key === "Escape" && !resetConfirm.hidden) closeResetConfirm();
+  });
+  var deleteConfirm = document.getElementById("deleteConfirm");
+  function closeDeleteConfirm(){
+    deleteConfirm.hidden = true;
+    pendingDeleteId = null;
+  }
+  document.getElementById("deleteCancel").addEventListener("click", closeDeleteConfirm);
+  document.getElementById("deleteOk").addEventListener("click", function(){
+    var id = pendingDeleteId;
+    closeDeleteConfirm();
+    if (id) deleteCustom(id);
+  });
+  deleteConfirm.addEventListener("click", function(ev){
+    if (ev.target === deleteConfirm) closeDeleteConfirm();
+  });
+  document.addEventListener("keydown", function(ev){
+    if (ev.key === "Escape" && !deleteConfirm.hidden) closeDeleteConfirm();
   });
   var row = document.getElementById("filters");
   LABELS.forEach(function(label, i){
