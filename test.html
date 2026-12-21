@@ -340,6 +340,12 @@
     box-shadow:0 8px 28px rgba(22,38,46,.3);
   }
   .toast[hidden]{display:none}
+  /* 新手任務卡：原頁尾說明改成卡片，放在持續事項段最後；
+     勾選隱藏同一般卡片，永不過期，想複習可顯示隱藏或重置恢復 */
+  .card.tutorial{border-color:rgba(8,68,74,.35);background:#f4f9f9}
+  .card.tutorial .tutorial-title{font-size:18px;font-weight:800;color:var(--accent);line-height:1.4}
+  .tutorial-head{display:flex;align-items:center;gap:8px;margin:18px 2px 10px;font-size:16px;font-weight:800;color:var(--accent)}
+  .tutorial-head::after{content:"";flex:1;height:1px;background:var(--line)}
 </style>
 </head>
 <body>
@@ -365,14 +371,7 @@
   <div id="list"><div class="card empty" role="status">待辦事項載入中…</div></div>
   <div class="notes">
     <p id="count"></p>
-    <p>核選隱藏：勾選日期前的方塊，該項會隱藏；點上方「顯示隱藏」可看到已隱藏的項目，取消勾選即恢復顯示，「重置」經確認視窗確定後一次恢復全部。勾選狀態只存在這台裝置的瀏覽器裡，換裝置或清除瀏覽器資料後會消失。</p>
-    <p>檢視方式：手機版直接依週分段排列：本週、下週、第18週…到上學期第21週（星期日到星期六，段內依天分段，標題附學期週次與日期範圍，今天加★），超過第21週的待辦直接依日期列出，持續事項最後，不顯示選項；電腦版（寬螢幕）上方有「按日期／排一週／排兩週／排三週／排四週／排全週」選項，按日期同手機分段清單，排x週是x列星期日到星期六的7直行週曆（每列標題附學期週次與日期範圍，115學年度上學期第16週為12/13(日)~12/19(六)，超過第21週只寫日期範圍，今天加★），超出顯示週數的待辦直接依日期列在週曆下方，持續事項最後；排全週所有有日期待辦都進週曆列（沒有待辦的週列略過）。週曆格子裡第一行顯示短標題（有開始時間者標題前加時間，週曆下方直接列出者再加日期），第二行顯示年級標籤，點卡片展開全部內容，再點收起。電腦版選的排法會存在這台裝置的瀏覽器裡，下次開啟自動套用上次選擇（第一次預設按日期）；切換檢視或縮放視窗時，勾選隱藏與年級篩選狀態保留。「排全週」右方的「全展開／全收合」決定週曆短卡一次全部展開完整內容、或只顯示短標題（預設全收合），選擇同樣存在這台裝置的瀏覽器裡，下次開啟自動套用；全展開或全收合後，仍可點單張卡片個別收起或展開。畫面往下捲一段後，右下角會出現「↑」按鍵，點按平滑捲回最上方（手機、電腦都有）。</p>
-    <p>篩選：點畫面最下面一列的「全 一 二 三 四 五 六」，「全」顯示全部，「一」到「六」只顯示適用該年級的項目；全校、各班等適用各年級的項目（原紀錄未註明年級者顯示為[全校]），每個年級都會顯示。選的年級會存在這台裝置的瀏覽器裡，下次開啟自動套用上次選擇（第一次預設「全」）。</p>
     <p id="dataMeta"></p>
-    <p>每項最後的 (出處)，有連結者可點按，連到原始會議紀錄頁面。每張卡片右下有「複製」按鍵（週曆短卡展開後也有），點按可複製該項完整一行（日期含星期與時間、年級標籤、完整事項、出處；[原紀錄未註明年級]複製為[全校]），方便貼到 LINE 或文件，複製成功按鍵會短暫顯示「已複製」。</p>
-    <p>新增待辦：點上方「＋新增」可加入自己的待辦（日期＋事項，開始／結束時間可選填），存在這台裝置的瀏覽器裡，不會因待辦資料更新被清除；自訂項目標示[自訂]，卡片右下有「刪除」可移除。</p>
-    <p>個人編輯與拖曳：每張卡片右下有「編輯」可改日期、開始／結束時間與內容（自訂待辦直接改本身），改過的卡片會標「已修改」，在編輯視窗可「還原」回原內容；也可以壓住卡片拖到其他天放開（手機長按約0.4秒後拖曳，電腦滑鼠按住拖曳），日期就改到那天。編輯與拖曳只存在這台裝置的瀏覽器裡，不會改到公開資料，別人看不到，資料更新也不會被清除；換裝置或清除瀏覽器資料後會消失。「持續／待通過」事項沒有日期，不能拖曳，但可用編輯指定日期。</p>
-    <p>過期項目：到期日已過的項目顯示在清單最前面「已過期」段並標示「過期x天」，同時存入這台裝置，之後即使資料檔移除該項仍會顯示；勾選（完成）且過期滿7天的項目會自動清除不再顯示，沒勾選的過期項目會一直保留提醒。「持續」與「待通過」項目保留到 2027-07-31，屆期隱藏。</p>
   </div>
 </main>
 <nav aria-label="年級篩選">
@@ -785,6 +784,8 @@ function saveHidden(){
 function pruneHidden(){
   var valid = {};
   allItems().forEach(function(item){ valid[entryId(item)] = true; });
+  /* 新手任務卡永不過期，其勾選 id 不清理。 */
+  TUTORIALS.forEach(function(t){ valid[t.id] = true; });
   var changed = false;
   Object.keys(hiddenIds).forEach(function(id){
     if (!valid[id]){
@@ -799,6 +800,84 @@ function setHidden(id, hide){
   else delete hiddenIds[id];
   saveHidden();
   render();
+}
+
+/* 新手任務卡：原頁尾說明改成卡片，放在持續事項段最後（所有持續卡
+   之後；持續段不存在時自成一段在清單最後）。靜態內容不進資料檔，
+   永不過期：不進已過期段、不受 persistUntil 與「勾選且過期滿7天
+   清除」影響。勾選隱藏沿用既有 hiddenIds（固定 id tutorial-1…，
+   存 dayou-todo-hidden-v1）：看過勾選後隱藏，點「顯示隱藏」可再
+   看到、取消勾選恢復、「重置」一次恢復全部，方便之後複習。
+   任何年級篩選下都顯示；電腦排x週時在週曆下方持續事項區以
+   完整卡顯示，不進週曆格子。 */
+var TUTORIALS = [
+  { id: "tutorial-1", title: "核選隱藏", body: "勾選卡片前的方塊，該項會隱藏；點上方「顯示隱藏」可看到已隱藏的項目，取消勾選即恢復顯示，「重置」經確認視窗確定後一次恢復全部。勾選狀態只存在這台裝置的瀏覽器裡，換裝置或清除瀏覽器資料後會消失。新手任務卡看過後也可勾選隱藏，之後想複習，點「顯示隱藏」或「重置」就能恢復；新手任務永不過期。" },
+  { id: "tutorial-2", title: "檢視方式", body: "手機版直接依週分段排列：本週、下週、第18週…到上學期第21週（星期日到星期六，段內依天分段，標題附學期週次與日期範圍，今天加★），超過第21週的待辦直接依日期列出，持續事項最後，不顯示選項；電腦版（寬螢幕）上方有「按日期／排一週／排兩週／排三週／排四週／排全週」選項，按日期同手機分段清單，排x週是x列星期日到星期六的7直行週曆（每列標題附學期週次與日期範圍，115學年度上學期第16週為12/13(日)~12/19(六)，超過第21週只寫日期範圍，今天加★），超出顯示週數的待辦直接依日期列在週曆下方，持續事項最後；排全週所有有日期待辦都進週曆列（沒有待辦的週列略過）。週曆格子裡第一行顯示短標題（有開始時間者標題前加時間，週曆下方直接列出者再加日期），第二行顯示年級標籤，點卡片展開全部內容，再點收起。電腦版選的排法會存在這台裝置的瀏覽器裡，下次開啟自動套用上次選擇（第一次預設按日期）；切換檢視或縮放視窗時，勾選隱藏與年級篩選狀態保留。「排全週」右方的「全展開／全收合」決定週曆短卡一次全部展開完整內容、或只顯示短標題（預設全收合），選擇同樣存在這台裝置的瀏覽器裡，下次開啟自動套用；全展開或全收合後，仍可點單張卡片個別收起或展開。畫面往下捲一段後，右下角會出現「↑」按鍵，點按平滑捲回最上方（手機、電腦都有）。" },
+  { id: "tutorial-3", title: "篩選", body: "點畫面最下面一列的「全 一 二 三 四 五 六」，「全」顯示全部，「一」到「六」只顯示適用該年級的項目；全校、各班等適用各年級的項目（原紀錄未註明年級者顯示為[全校]），每個年級都會顯示。選的年級會存在這台裝置的瀏覽器裡，下次開啟自動套用上次選擇（第一次預設「全」）。新手任務卡在任何年級篩選下都會顯示。" },
+  { id: "tutorial-4", title: "出處與複製", body: "每項最後的 (出處)，有連結者可點按，連到原始會議紀錄頁面。每張卡片右下有「複製」按鍵（週曆短卡展開後也有），點按可複製該項完整一行（日期含星期與時間、年級標籤、完整事項、出處；[原紀錄未註明年級]複製為[全校]），方便貼到 LINE 或文件，複製成功按鍵會短暫顯示「已複製」。" },
+  { id: "tutorial-5", title: "新增待辦", body: "點上方「＋新增」可加入自己的待辦（日期＋事項，開始／結束時間可選填），存在這台裝置的瀏覽器裡，不會因待辦資料更新被清除；自訂項目標示[自訂]，卡片右下有「刪除」可移除。" },
+  { id: "tutorial-6", title: "個人編輯與拖曳", body: "每張卡片右下有「編輯」可改日期、開始／結束時間與內容（自訂待辦直接改本身），改過的卡片會標「已修改」，在編輯視窗可「還原」回原內容；也可以壓住卡片拖到其他天放開（手機長按約0.4秒後拖曳，電腦滑鼠按住拖曳），日期就改到那天。編輯與拖曳只存在這台裝置的瀏覽器裡，不會改到公開資料，別人看不到，資料更新也不會被清除；換裝置或清除瀏覽器資料後會消失。「持續／待通過」事項沒有日期，不能拖曳，但可用編輯指定日期。" },
+  { id: "tutorial-7", title: "過期項目", body: "到期日已過的項目顯示在清單最前面「已過期」段並標示「過期x天」，同時存入這台裝置，之後即使資料檔移除該項仍會顯示；勾選（完成）且過期滿7天的項目會自動清除不再顯示，沒勾選的過期項目會一直保留提醒。「持續」與「待通過」項目保留到 2027-07-31，屆期隱藏。新手任務卡永不過期，不受此規則影響。" }
+];
+function tutorialEntries(){
+  var out = [];
+  TUTORIALS.forEach(function(t){
+    var isHidden = !!hiddenIds[t.id];
+    if (isHidden && !showHidden) return;
+    out.push({ tutorial: t, id: t.id, isHidden: isHidden });
+  });
+  return out;
+}
+function makeTutorialCard(entry){
+  var t = entry.tutorial;
+  var card = document.createElement("article");
+  card.className = "card tutorial" + (entry.isHidden ? " is-hidden" : "");
+  card.setAttribute("data-tutorial-id", t.id);
+  var row1 = document.createElement("div"); row1.className = "row1";
+  var label = document.createElement("label"); label.className = "check";
+  var box = document.createElement("input");
+  box.type = "checkbox";
+  box.checked = entry.isHidden;
+  box.setAttribute("aria-label",
+    (entry.isHidden ? "取消核選，恢復顯示：" : "看過了，核選隱藏：") +
+    "新手任務：" + t.title);
+  box.addEventListener("change", function(){ setHidden(t.id, box.checked); });
+  label.appendChild(box);
+  row1.appendChild(label);
+  var tag = document.createElement("span");
+  tag.className = "tag";
+  tag.textContent = "[新手任務]";
+  row1.appendChild(tag);
+  var title = document.createElement("span");
+  title.className = "tutorial-title";
+  title.textContent = t.title;
+  row1.appendChild(title);
+  if (entry.isHidden){
+    var badge = document.createElement("span");
+    badge.className = "remain";
+    badge.textContent = "已隱藏";
+    row1.appendChild(badge);
+  }
+  card.appendChild(row1);
+  var row2 = document.createElement("div");
+  row2.className = "row2 tutorial-body";
+  row2.textContent = t.body;
+  card.appendChild(row2);
+  return card;
+}
+/* 把新手任務卡接在持續事項段最後；withHead 為 true 時先加
+   「新手任務」小段標題（持續段不存在、段標題已是新手任務時不加）。 */
+function appendTutorials(list, entries, withHead){
+  if (!entries.length) return;
+  if (withHead){
+    var head = document.createElement("div");
+    head.className = "tutorial-head";
+    head.textContent = "新手任務";
+    list.appendChild(head);
+  }
+  entries.forEach(function(entry){
+    list.appendChild(makeTutorialCard(entry));
+  });
 }
 
 function taipeiToday(){
@@ -1433,7 +1512,7 @@ function sectionHead(title, rangeText){
    不另設段標題，直接依日期分段列出（日期文字無明確日期者以原
    日期文字為段標題）；持續／待通過放最後「持續事項」段。
    跨日項目放開始日，開始日已過、結束日尚在學期內者放結束日。 */
-function renderWeekly(list, entries, today){
+function renderWeekly(list, entries, today, tutorials){
   var thisSun = addDays(today, -dowOf(today));
   /* 上學期第21週星期六：第16週星期日加 5 週又 6 天。 */
   var semesterEnd = addDays(SEMESTER_WEEK16_SUNDAY, 41);
@@ -1528,11 +1607,12 @@ function renderWeekly(list, entries, today){
     }
     list.appendChild(makeCard(entry, today));
   });
-  if (persistent.length){
-    list.appendChild(sectionHead("持續事項", ""));
+  if (persistent.length || tutorials.length){
+    list.appendChild(sectionHead(persistent.length ? "持續事項" : "新手任務", ""));
     persistent.forEach(function(entry){
       list.appendChild(makeCard(entry, today));
     });
+    appendTutorials(list, tutorials, persistent.length > 0);
   }
 }
 /* 電腦版週曆格子用的短標題：依內容關鍵字逐項對應，
@@ -1663,7 +1743,7 @@ function weekTitle(index, weekSunday){
   if (index === 1) return "下週（第" + sw + "週）";
   return "第" + sw + "週";
 }
-function renderCalendar(list, entries, today, weekCount){
+function renderCalendar(list, entries, today, weekCount, tutorials){
   var thisSun = addDays(today, -dowOf(today));
   var rangeEnd = isFinite(weekCount) ? addDays(thisSun, weekCount * 7 - 1) : null;
   var byWeek = {};
@@ -1752,14 +1832,17 @@ function renderCalendar(list, entries, today, weekCount){
     });
     list.appendChild(laterGrid);
   }
-  if (persistent.length){
-    list.appendChild(sectionHead("持續事項", ""));
-    var persistGrid = document.createElement("div");
-    persistGrid.className = "mini-grid";
-    persistent.forEach(function(entry){
-      persistGrid.appendChild(makeMiniCard(entry, today));
-    });
-    list.appendChild(persistGrid);
+  if (persistent.length || tutorials.length){
+    list.appendChild(sectionHead(persistent.length ? "持續事項" : "新手任務", ""));
+    if (persistent.length){
+      var persistGrid = document.createElement("div");
+      persistGrid.className = "mini-grid";
+      persistent.forEach(function(entry){
+        persistGrid.appendChild(makeMiniCard(entry, today));
+      });
+      list.appendChild(persistGrid);
+    }
+    appendTutorials(list, tutorials, persistent.length > 0);
   }
 }
 /* 資料載入：讀 DATA_URL 的 JSON 後呈現；讀不到或格式不符時顯示
@@ -1874,6 +1957,13 @@ function render(){
       entries.push({ item: item, id: id, isHidden: isHidden, index: index });
     });
   }
+  /* 新手任務卡：任何年級篩選下都顯示，計入顯示／隱藏數量，
+     讓「顯示隱藏（x）」與「重置」對它同樣正確運作。 */
+  var tutEntries = tutorialEntries();
+  TUTORIALS.forEach(function(t){
+    if (hiddenIds[t.id]) hiddenInView++;
+    else shown++;
+  });
   /* 過期項目獨立成清單最前面的「已過期」段（手機全卡、電腦週曆
      版短卡），不被週次分段藏掉；其餘照原檢視排法。 */
   var overdueEntries = entries.filter(function(e){ return overdueDays(e.item, today) > 0; });
@@ -1901,22 +1991,27 @@ function render(){
       });
     }
   }
-  if (dataState !== "ready" && !normalEntries.length){
-    /* 載入中／載入失敗的提示卡已在上方放入，不再顯示空清單訊息。 */
-  } else if (entries.length === 0){
-    var empty = document.createElement("div");
-    empty.className = "card empty";
-    if (hiddenInView > 0){
-      empty.textContent = "目前顯示的項目都已核選隱藏，可點上方「顯示隱藏」查看，或「重置」恢復。";
-    } else {
-      empty.textContent = current === 0 ? "目前沒有待辦事項。" : "這個年級目前沒有待辦事項。";
-    }
-    list.appendChild(empty);
-  } else if (normalEntries.length){
+  if (normalEntries.length){
     if (calendar){
-      renderCalendar(list, normalEntries, today, WEEK_COUNTS[viewMode]);
+      renderCalendar(list, normalEntries, today, WEEK_COUNTS[viewMode], tutEntries);
     } else {
-      renderWeekly(list, normalEntries, today);
+      renderWeekly(list, normalEntries, today, tutEntries);
+    }
+  } else {
+    if (dataState === "ready" && entries.length === 0 && !tutEntries.length){
+      var empty = document.createElement("div");
+      empty.className = "card empty";
+      if (hiddenInView > 0){
+        empty.textContent = "目前顯示的項目都已核選隱藏，可點上方「顯示隱藏」查看，或「重置」恢復。";
+      } else {
+        empty.textContent = current === 0 ? "目前沒有待辦事項。" : "這個年級目前沒有待辦事項。";
+      }
+      list.appendChild(empty);
+    }
+    /* 沒有一般待辦（或資料載入中／失敗）時，新手任務自成一段在最後。 */
+    if (tutEntries.length){
+      list.appendChild(sectionHead("新手任務", ""));
+      appendTutorials(list, tutEntries, false);
     }
   }
   document.getElementById("count").textContent = dataState === "ready"
