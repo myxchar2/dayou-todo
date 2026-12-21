@@ -355,6 +355,22 @@
   }
   .tutorial-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
   .tutorial-chevron{margin-left:auto;color:var(--accent);font-size:15px;font-weight:800}
+  /* 電腦按日期：全收合時一般卡只顯示標題列（勾選＋日期時間＋
+     短標題＋年級標籤），點卡片展開完整內容、再點收起；
+     手機版不收合，維持完整顯示 */
+  .card.collapsed{padding-bottom:20px}
+  .card.collapsed .row1{margin-bottom:0}
+  .card-toggle{
+    flex:1 1 auto;min-width:0;min-height:44px;
+    display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;
+    background:none;border:0;padding:0;margin:0;
+    font:inherit;text-align:left;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+    user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  }
+  .card-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+  .card-short{font-size:17px;font-weight:800;line-height:1.45;color:var(--ink)}
+  .card-chevron{margin-left:auto;color:var(--accent);font-size:15px;font-weight:800}
   .tutorial-head{display:flex;align-items:center;gap:8px;margin:18px 2px 10px;font-size:16px;font-weight:800;color:var(--accent)}
   .tutorial-head::after{content:"";flex:1;height:1px;background:var(--line)}
 </style>
@@ -511,7 +527,9 @@ function saveView(mode){
 }
 var viewMode = loadView();
 /* 全展開／全收合也記在訪客自己的瀏覽器，下次開啟自動套用；
-   第一次（或存的值不合法）預設全收合（短卡只顯示短標題）。
+   第一次（或存的值不合法）預設全收合。電腦版排x週的週曆短卡、
+   按日期的一般卡片與新手任務卡都跟隨全展開／全收合（全收合時
+   只顯示短標題／標題列）；手機版不顯示這兩個按鍵、固定完整顯示。
    expandedIds 存單張卡片的個別覆寫（true 展開、false 收起），
    按全展開／全收合時清除覆寫，全部回到該模式。 */
 var EXPAND_STORAGE_KEY = "dayou-todo-expand-v1";
@@ -529,6 +547,11 @@ function saveExpandAll(all){
 }
 var expandAll = loadExpandAll();
 var expandedIds = {};
+/* 單張卡目前展開與否：有個別覆寫用覆寫，否則跟隨全展開／全收合。 */
+function isExpanded(id){
+  return Object.prototype.hasOwnProperty.call(expandedIds, id)
+    ? !!expandedIds[id] : expandAll;
+}
 /* 自訂待辦與過期待辦存裝置 localStorage：
    - dayou-todo-custom-v1：使用者自己新增的待辦（完整項目陣列），
      資料檔更新不會清除。
@@ -820,14 +843,14 @@ function setHidden(id, hide){
    存 dayou-todo-hidden-v1）：看過勾選後隱藏，點「顯示隱藏」可再
    看到、取消勾選恢復、「重置」一次恢復全部，方便之後複習。
    任何年級篩選下都顯示；電腦排x週時在週曆下方持續事項區顯示，
-   不進週曆格子，且預設收合只顯示標題列（跟隨全展開／全收合，
-   點標題可個別展開／收起，覆寫存 expandedIds），避免長說明佔版面；
-   手機與電腦按日期檢視維持完整顯示。 */
+   不進週曆格子。電腦版（排x週與按日期）預設收合只顯示標題列
+   （跟隨全展開／全收合，點標題可個別展開／收起，覆寫存
+   expandedIds），避免長說明佔版面；手機維持完整顯示。 */
 var TUTORIALS = [
   { id: "tutorial-1", title: "核選隱藏", body: "勾選卡片前的方塊，該項會隱藏；點上方「顯示隱藏」可看到已隱藏的項目，取消勾選即恢復顯示，「重置」經確認視窗確定後一次恢復全部。勾選狀態只存在這台裝置的瀏覽器裡，換裝置或清除瀏覽器資料後會消失。新手任務卡看過後也可勾選隱藏，之後想複習，點「顯示隱藏」或「重置」就能恢復；新手任務永不過期。" },
-  { id: "tutorial-2", title: "檢視方式", body: "手機版直接依週分段排列：本週、下週、第18週…到上學期第21週（星期日到星期六，段內依天分段，標題附學期週次與日期範圍，今天加★），超過第21週的待辦直接依日期列出，持續事項最後，不顯示選項；電腦版（寬螢幕）上方有「按日期／排一週／排兩週／排三週／排四週／排全週」選項，按日期同手機分段清單，排x週是x列星期日到星期六的7直行週曆（每列標題附學期週次與日期範圍，115學年度上學期第16週為12/13(日)~12/19(六)，超過第21週只寫日期範圍，今天加★），超出顯示週數的待辦直接依日期列在週曆下方，持續事項最後；排全週所有有日期待辦都進週曆列（沒有待辦的週列略過）。週曆格子裡第一行顯示短標題（有開始時間者標題前加時間，週曆下方直接列出者再加日期），第二行顯示年級標籤，點卡片展開全部內容，再點收起。電腦版選的排法會存在這台裝置的瀏覽器裡，下次開啟自動套用上次選擇（第一次預設按日期）；切換檢視或縮放視窗時，勾選隱藏與年級篩選狀態保留。「排全週」右方的「全展開／全收合」決定週曆短卡與新手任務卡一次全部展開完整內容、或只顯示短標題／標題列（預設全收合，新手任務點標題可個別展開說明），選擇同樣存在這台裝置的瀏覽器裡，下次開啟自動套用；全展開或全收合後，仍可點單張卡片個別收起或展開。畫面往下捲一段後，右下角會出現「↑」按鍵，點按平滑捲回最上方（手機、電腦都有）。" },
+  { id: "tutorial-2", title: "檢視方式", body: "手機版直接依週分段排列：本週、下週、第18週…到上學期第21週（星期日到星期六，段內依天分段，標題附學期週次與日期範圍，今天加★），超過第21週的待辦直接依日期列出，持續事項最後，不顯示選項；電腦版（寬螢幕）上方有「按日期／排一週／排兩週／排三週／排四週／排全週」選項，按日期同手機分段清單（全收合時卡片只顯示標題列），排x週是x列星期日到星期六的7直行週曆（每列標題附學期週次與日期範圍，115學年度上學期第16週為12/13(日)~12/19(六)，超過第21週只寫日期範圍，今天加★），超出顯示週數的待辦直接依日期列在週曆下方，持續事項最後；排全週所有有日期待辦都進週曆列（沒有待辦的週列略過）。週曆格子裡第一行顯示短標題（有開始時間者標題前加時間，週曆下方直接列出者再加日期），第二行顯示年級標籤，點卡片展開全部內容，再點收起。電腦版選的排法會存在這台裝置的瀏覽器裡，下次開啟自動套用上次選擇（第一次預設按日期）；切換檢視或縮放視窗時，勾選隱藏與年級篩選狀態保留。「排全週」右方的「全展開／全收合」在電腦版決定卡片一次全部展開完整內容、或只顯示短標題／標題列（排x週的週曆短卡、按日期的一般卡片與新手任務卡都跟隨，預設全收合，點卡片或標題可個別展開／收起；手機版固定完整顯示），選擇同樣存在這台裝置的瀏覽器裡，下次開啟自動套用。畫面往下捲一段後，右下角會出現「↑」按鍵，點按平滑捲回最上方（手機、電腦都有）。" },
   { id: "tutorial-3", title: "篩選", body: "點畫面最下面一列的「全 一 二 三 四 五 六」，「全」顯示全部，「一」到「六」只顯示適用該年級的項目；全校、各班等適用各年級的項目（原紀錄未註明年級者顯示為[全校]），每個年級都會顯示。選的年級會存在這台裝置的瀏覽器裡，下次開啟自動套用上次選擇（第一次預設「全」）。新手任務卡在任何年級篩選下都會顯示。" },
-  { id: "tutorial-4", title: "出處與複製", body: "每項最後的 (出處)，有連結者可點按，連到原始會議紀錄頁面。每張卡片右下有「複製」按鍵（週曆短卡展開後也有），點按可複製該項完整一行（日期含星期與時間、年級標籤、完整事項、出處；[原紀錄未註明年級]複製為[全校]），方便貼到 LINE 或文件，複製成功按鍵會短暫顯示「已複製」。" },
+  { id: "tutorial-4", title: "出處與複製", body: "每項最後的 (出處)，有連結者可點按，連到原始會議紀錄頁面。每張卡片右下有「複製」按鍵（收合的卡片展開後也有），點按可複製該項完整一行（日期含星期與時間、年級標籤、完整事項、出處；[原紀錄未註明年級]複製為[全校]），方便貼到 LINE 或文件，複製成功按鍵會短暫顯示「已複製」。" },
   { id: "tutorial-5", title: "新增待辦", body: "點上方「＋新增」可加入自己的待辦（日期＋事項，開始／結束時間可選填），存在這台裝置的瀏覽器裡，不會因待辦資料更新被清除；自訂項目標示[自訂]，卡片右下有「刪除」可移除。" },
   { id: "tutorial-6", title: "個人編輯與拖曳", body: "每張卡片右下有「編輯」可改日期、開始／結束時間與內容（自訂待辦直接改本身），改過的卡片會標「已修改」，在編輯視窗可「還原」回原內容；也可以壓住卡片拖到其他天放開（手機長按約0.4秒後拖曳，電腦滑鼠按住拖曳），日期就改到那天。編輯與拖曳只存在這台裝置的瀏覽器裡，不會改到公開資料，別人看不到，資料更新也不會被清除；換裝置或清除瀏覽器資料後會消失。「持續／待通過」事項沒有日期，不能拖曳，但可用編輯指定日期。" },
   { id: "tutorial-7", title: "過期項目", body: "到期日已過的項目顯示在清單最前面「已過期」段並標示「過期x天」，同時存入這台裝置，之後即使資料檔移除該項仍會顯示；勾選（完成）且過期滿7天的項目會自動清除不再顯示，沒勾選的過期項目會一直保留提醒。「持續」與「待通過」項目保留到 2027-07-31，屆期隱藏。新手任務卡永不過期，不受此規則影響。" }
@@ -841,16 +864,14 @@ function tutorialEntries(){
   });
   return out;
 }
-/* collapsible 為 true（電腦排x週）時只顯示標題列，說明依
-   全展開／全收合（expandAll）與單張覆寫（expandedIds，同週曆
-   短卡機制）決定展開與否，點標題列切換；勾選方塊在按鈕外，
-   點勾選不會觸發展開。collapsible 為 false（手機、按日期）
-   維持完整顯示。 */
+/* collapsible 為 true（電腦版排x週與按日期）時只顯示標題列，
+   說明依全展開／全收合（expandAll）與單張覆寫（expandedIds，
+   同週曆短卡機制）決定展開與否，點標題列切換；勾選方塊在按鈕
+   外，點勾選不會觸發展開。collapsible 為 false（手機）維持
+   完整顯示。 */
 function makeTutorialCard(entry, collapsible){
   var t = entry.tutorial;
-  var expanded = !collapsible ||
-    (Object.prototype.hasOwnProperty.call(expandedIds, t.id)
-      ? !!expandedIds[t.id] : expandAll);
+  var expanded = !collapsible || isExpanded(t.id);
   var card = document.createElement("article");
   card.className = "card tutorial" + (entry.isHidden ? " is-hidden" : "") +
     (collapsible && !expanded ? " collapsed" : "");
@@ -913,7 +934,7 @@ function makeTutorialCard(entry, collapsible){
 }
 /* 把新手任務卡接在持續事項段最後；withHead 為 true 時先加
    「新手任務」小段標題（持續段不存在、段標題已是新手任務時不加）。
-   collapsible 傳給 makeTutorialCard（電腦排x週才收合）。 */
+   collapsible 傳給 makeTutorialCard（電腦版才收合，手機完整顯示）。 */
 function appendTutorials(list, entries, withHead, collapsible){
   if (!entries.length) return;
   if (withHead){
@@ -1221,7 +1242,7 @@ function startDragCandidate(ev, el, entry){
   if (typeof ev.button === "number" && ev.button !== 0) return;
   var t = ev.target;
   if (t.closest && t.closest("a,input,label,textarea,select,.copy-btn,.delete-btn,.edit-btn")) return;
-  if (t.closest && t.closest("button") && !t.closest(".mini-head")) return;
+  if (t.closest && t.closest("button") && !t.closest(".mini-head,.card-toggle")) return;
   dragState = {
     el: el, entry: entry, pointerId: ev.pointerId,
     pointerType: ev.pointerType || "mouse",
@@ -1378,10 +1399,10 @@ document.addEventListener("click", function(ev){
   if (!suppressNextClick) return;
   suppressNextClick = false;
   var t = ev.target;
-  /* 只抑制落在卡片本體的 click；工具列／對話框／卡片內按鍵的
-     正常點按不擋。 */
+  /* 只抑制落在卡片本體與展開／收起切換按鍵的 click；工具列／
+     對話框／複製編輯刪除等卡片內按鍵的正常點按不擋。 */
   if (t.closest && t.closest(".card,.mini") &&
-      !t.closest("button,a,input,label")){
+      !t.closest("a,input,label,.copy-btn,.delete-btn,.edit-btn")){
     ev.preventDefault();
     ev.stopPropagation();
   }
@@ -1394,11 +1415,19 @@ document.addEventListener("contextmenu", function(ev){
     ev.preventDefault();
   }
 }, true);
-function makeCard(entry, today, inMini){
+/* 完整卡片。collapsible 為 true（電腦按日期檢視）時跟隨
+   全展開／全收合與單張覆寫（expandedIds）：全收合只顯示標題列
+   （勾選方塊＋日期時間＋短標題＋年級標籤＋徽章），點卡片展開
+   完整內容、再點收起；勾選方塊在切換按鍵外，收合時可直接勾
+   不觸發展開；拖曳在收合卡上仍可用（標題列可按住拖）。
+   collapsible 為 false（手機、週曆短卡展開後）維持完整顯示。 */
+function makeCard(entry, today, inMini, collapsible){
   var item = entry.item, id = entry.id, isHidden = entry.isHidden;
+  var expanded = !collapsible || isExpanded(id);
   var card = document.createElement("article");
   card.className = "card" + (isHidden ? " is-hidden" : "") +
-    (overdueDays(item, today) > 0 ? " is-overdue" : "");
+    (overdueDays(item, today) > 0 ? " is-overdue" : "") +
+    (collapsible && !expanded ? " collapsed" : "");
   if (item.due !== "持續" && item.due !== "待通過"){
     card.setAttribute("data-drop-date",
       entry.displayDate || anchorDate(item, today));
@@ -1414,19 +1443,41 @@ function makeCard(entry, today, inMini){
   box.addEventListener("change", function(){ setHidden(id, box.checked); });
   label.appendChild(box);
   row1.appendChild(label);
+  var head = row1;
+  if (collapsible){
+    var toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "card-toggle";
+    toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
+    toggle.setAttribute("aria-label",
+      (expanded ? "收起：" : "展開：") +
+      dateText(item) + displayTag(item) + shortTitle(item));
+    row1.appendChild(toggle);
+    head = toggle;
+  }
   var d = document.createElement("span"); d.className = "date"; d.textContent = dateText(item);
-  row1.appendChild(d);
+  head.appendChild(d);
+  if (collapsible && !expanded){
+    var short = document.createElement("span");
+    short.className = "card-short";
+    short.textContent = shortTitle(item);
+    head.appendChild(short);
+    var headTag = document.createElement("span");
+    headTag.className = "tag";
+    headTag.textContent = displayTag(item);
+    head.appendChild(headTag);
+  }
   if (isHidden){
     var badge = document.createElement("span");
     badge.className = "remain";
     badge.textContent = "已隱藏";
-    row1.appendChild(badge);
+    head.appendChild(badge);
   }
   if (item._edited){
     var editedBadge = document.createElement("span");
     editedBadge.className = "remain edited-badge";
     editedBadge.textContent = "已修改";
-    row1.appendChild(editedBadge);
+    head.appendChild(editedBadge);
   }
   if (item.due !== "持續" && item.due !== "待通過"){
     var left = dayDiff(today, item.due);
@@ -1434,7 +1485,7 @@ function makeCard(entry, today, inMini){
       var od = document.createElement("span");
       od.className = "remain overdue";
       od.textContent = "過期" + (-left) + "天";
-      row1.appendChild(od);
+      head.appendChild(od);
     } else if (left <= 30){
       var r = document.createElement("span");
       if (left <= 3){
@@ -1447,7 +1498,7 @@ function makeCard(entry, today, inMini){
         r.className = "remain";
         r.textContent = "剩" + left + "天";
       }
-      row1.appendChild(r);
+      head.appendChild(r);
     }
   }
   if (item.grades && item.grades.length === 6 &&
@@ -1456,7 +1507,14 @@ function makeCard(entry, today, inMini){
     var scope = document.createElement("span");
     scope.className = "remain";
     scope.textContent = "全校／各班";
-    row1.appendChild(scope);
+    head.appendChild(scope);
+  }
+  if (collapsible){
+    var chevron = document.createElement("span");
+    chevron.className = "card-chevron";
+    chevron.setAttribute("aria-hidden", "true");
+    chevron.textContent = expanded ? "▾" : "▸";
+    head.appendChild(chevron);
   }
   card.appendChild(row1);
   var row2 = document.createElement("div"); row2.className = "row2";
@@ -1475,7 +1533,7 @@ function makeCard(entry, today, inMini){
       row2.appendChild(document.createTextNode(part));
     }
   });
-  card.appendChild(row2);
+  if (expanded) card.appendChild(row2);
   var foot = document.createElement("div"); foot.className = "card-foot";
   if (item.url){
     var a = document.createElement("a");
@@ -1490,8 +1548,8 @@ function makeCard(entry, today, inMini){
     s.textContent = item.source;
     foot.appendChild(s);
   }
-  /* 複製按鍵：完整卡片（按日期檢視、手機分段清單）與週曆短卡
-     展開後的完整卡片都有；點按複製該項完整一行，成功短暫顯示
+  /* 複製按鍵：完整卡片展開時都有（手機分段清單、電腦按日期
+     展開後、週曆短卡展開後）；點按複製該項完整一行，成功短暫顯示
      「已複製」，失敗顯示「複製失敗」，約 1.6 秒後恢復「複製」。 */
   var copyBtn = document.createElement("button");
   copyBtn.type = "button";
@@ -1534,8 +1592,19 @@ function makeCard(entry, today, inMini){
     });
     foot.appendChild(delBtn);
   }
-  card.appendChild(foot);
+  if (expanded) card.appendChild(foot);
   if (!inMini) setupDrag(card, entry);
+  if (collapsible){
+    /* 點卡片（標題列或內容區）展開／收起；勾選、出處連結、
+       複製／編輯／刪除按鍵不觸發（同週曆短卡）。標題列按鍵的
+       click 冒泡到這裡切換，鍵盤 Enter／空白鍵亦同。 */
+    card.addEventListener("click", function(ev){
+      if (ev.target.closest &&
+          ev.target.closest("a,input,label,.copy-btn,.delete-btn,.edit-btn")) return;
+      expandedIds[id] = !expanded;
+      render();
+    });
+  }
   return card;
 }
 function sectionHead(title, rangeText){
@@ -1558,8 +1627,10 @@ function sectionHead(title, rangeText){
    沒有待辦也顯示，其餘週段沒有待辦時略過）。超過第21週的待辦
    不另設段標題，直接依日期分段列出（日期文字無明確日期者以原
    日期文字為段標題）；持續／待通過放最後「持續事項」段。
-   跨日項目放開始日，開始日已過、結束日尚在學期內者放結束日。 */
-function renderWeekly(list, entries, today, tutorials){
+   跨日項目放開始日，開始日已過、結束日尚在學期內者放結束日。
+   collapsible 為 true（電腦按日期）時一般卡與新手任務卡跟隨
+   全展開／全收合收合；手機傳 false，完整顯示。 */
+function renderWeekly(list, entries, today, tutorials, collapsible){
   var thisSun = addDays(today, -dowOf(today));
   /* 上學期第21週星期六：第16週星期日加 5 週又 6 天。 */
   var semesterEnd = addDays(SEMESTER_WEEK16_SUNDAY, 41);
@@ -1639,7 +1710,7 @@ function renderWeekly(list, entries, today, tutorials){
     dayKeys.forEach(function(day){
       appendDayHead(dayLabel(day), day);
       week.days[day].forEach(function(entry){
-        list.appendChild(makeCard(entry, today));
+        list.appendChild(makeCard(entry, today, false, collapsible));
       });
     });
   });
@@ -1652,14 +1723,14 @@ function renderWeekly(list, entries, today, tutorials){
       appendDayHead(headText, hasDate ? entry.place : null);
       lastHead = headText;
     }
-    list.appendChild(makeCard(entry, today));
+    list.appendChild(makeCard(entry, today, false, collapsible));
   });
   if (persistent.length || tutorials.length){
     list.appendChild(sectionHead(persistent.length ? "持續事項" : "新手任務", ""));
     persistent.forEach(function(entry){
-      list.appendChild(makeCard(entry, today));
+      list.appendChild(makeCard(entry, today, false, collapsible));
     });
-    appendTutorials(list, tutorials, persistent.length > 0);
+    appendTutorials(list, tutorials, persistent.length > 0, collapsible);
   }
 }
 /* 電腦版週曆格子用的短標題：依內容關鍵字逐項對應，
@@ -1715,8 +1786,7 @@ function isWide(){
    單張點按的覆寫存在 expandedIds，切換檢視／縮放／勾選後保留。 */
 function makeMiniCard(entry, today, showDate){
   var item = entry.item, id = entry.id;
-  var expanded = Object.prototype.hasOwnProperty.call(expandedIds, id)
-    ? !!expandedIds[id] : expandAll;
+  var expanded = isExpanded(id);
   var parts = [];
   if (showDate){
     parts.push(parseItemDates(item).length ? dayLabel(entry.anchor) : item.date);
@@ -1971,9 +2041,13 @@ function loadData(retry){
 }
 function render(){
   var today = taipeiToday();
-  /* 手機版（900px以下）不顯示選項、固定分段清單；
-     電腦版依存下的排法：按日期同分段清單，其餘為7直行週曆。 */
-  var calendar = isWide() && viewMode !== "date";
+  /* 手機版（900px以下）不顯示選項、固定分段清單且卡片完整顯示；
+     電腦版依存下的排法：按日期同分段清單，其餘為7直行週曆。
+     電腦按日期時全展開／全收合作用於一般卡與新手任務卡
+     （collapsible），與排x週短卡一致。 */
+  var wide = isWide();
+  var calendar = wide && viewMode !== "date";
+  var collapsible = wide && viewMode === "date";
   document.querySelector("main").className = calendar ? "wide" : "";
   var list = document.getElementById("list");
   list.innerHTML = "";
@@ -2034,7 +2108,7 @@ function render(){
       list.appendChild(overdueGrid);
     } else {
       overdueEntries.forEach(function(entry){
-        list.appendChild(makeCard(entry, today));
+        list.appendChild(makeCard(entry, today, false, collapsible));
       });
     }
   }
@@ -2042,7 +2116,7 @@ function render(){
     if (calendar){
       renderCalendar(list, normalEntries, today, WEEK_COUNTS[viewMode], tutEntries);
     } else {
-      renderWeekly(list, normalEntries, today, tutEntries);
+      renderWeekly(list, normalEntries, today, tutEntries, collapsible);
     }
   } else {
     if (dataState === "ready" && entries.length === 0 && !tutEntries.length){
@@ -2055,10 +2129,11 @@ function render(){
       }
       list.appendChild(empty);
     }
-    /* 沒有一般待辦（或資料載入中／失敗）時，新手任務自成一段在最後。 */
+    /* 沒有一般待辦（或資料載入中／失敗）時，新手任務自成一段在最後；
+       電腦版（排x週或按日期）跟隨全展開／全收合，手機完整顯示。 */
     if (tutEntries.length){
       list.appendChild(sectionHead("新手任務", ""));
-      appendTutorials(list, tutEntries, false, calendar);
+      appendTutorials(list, tutEntries, false, wide);
     }
   }
   document.getElementById("count").textContent = dataState === "ready"
