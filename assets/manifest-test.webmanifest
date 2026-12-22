@@ -1,0 +1,12 @@
+{
+  "name": "大有國小待辦事項（測試）",
+  "short_name": "大有待辦（測試）",
+  "start_url": "../test.html",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#e9eef1",
+  "theme_color": "#08444a",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

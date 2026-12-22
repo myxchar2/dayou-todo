@@ -1,7 +1,7 @@
 {
-  "name": "大有國小待辦事項（測試）",
-  "short_name": "大有待辦（測試）",
-  "start_url": "../test.html",
+  "name": "大有國小待辦事項",
+  "short_name": "大有待辦",
+  "start_url": "../",
   "scope": "../",
   "display": "standalone",
   "background_color": "#e9eef1",
