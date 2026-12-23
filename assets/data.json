@@ -1,30 +1,8 @@
 {
   "_說明": "大有國小待辦事項資料檔。updated 為資料整理日期；persistUntil 為持續／待通過項目保留期限；items 每項欄位：due 到期日（YYYY-MM-DD，或 持續／待通過）、grades 適用年級陣列（原紀錄未註明年級填 null）、date 顯示日期（含星期）、tag 年級標籤、matter 事項內容、short 週曆短標題（新增待辦時一併填）、source 出處、url 出處連結（無連結填 null）。",
-  "updated": "2026-12-19",
+  "updated": "2026-12-23",
   "persistUntil": "2027-07-31",
   "items": [
-    {
-      "due": "2026-12-16",
-      "grades": [
-        6
-      ],
-      "date": "12/16(三)前",
-      "tag": "[六年級]",
-      "matter": "戶口名簿影本盡量收齊交註冊組，為辦理畢業生學區分發 ",
-      "short": "戶口名簿影本",
-      "source": "(2026-11-25教師午會／教務處註冊組)",
-      "url": "https://sites.google.com/mail.dyes.tyc.edu.tw/meeting/教師午會/115學年度/2026-11月份/20261125-教師午會?authuser=1"
-    },
-    {
-      "due": "持續",
-      "grades": null,
-      "date": "持續（12/17起）",
-      "tag": "[原紀錄未註明年級]",
-      "matter": "廁所整修工程廠商進場施工，地下室停車位B03、04、16、17、21、20供廠商停車及暫放施工器具、廢棄物，提醒學生不要靠近施工圍籬 ",
-      "short": "廁所整修施工",
-      "source": "(2026-12-16教師午會／總務處總務主任)",
-      "url": "https://sites.google.com/mail.dyes.tyc.edu.tw/meeting/教師午會/115學年度/2026-12月份/20261216-教師午會?authuser=1"
-    },
     {
       "due": "2026-12-17",
       "grades": [
@@ -130,16 +108,6 @@
       "url": "https://sites.google.com/mail.dyes.tyc.edu.tw/meeting/教師午會/115學年度/2026-12月份/20261216-教師午會?authuser=1"
     },
     {
-      "due": "2026-12-28",
-      "grades": null,
-      "date": "12/28(一)",
-      "tag": "[原紀錄未註明年級]",
-      "matter": "完成期末評量命題 ",
-      "short": "期末評量命題",
-      "source": "(115學年度行事曆／教務處)",
-      "url": null
-    },
-    {
       "due": "2026-12-24",
       "grades": [
         1,
@@ -177,6 +145,23 @@
       "url": "https://sites.google.com/mail.dyes.tyc.edu.tw/meeting/教師午會/115學年度/2026-12月份/20261216-教師午會?authuser=1"
     },
     {
+      "due": "2026-12-24",
+      "grades": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "date": "12/24(四)07:50/08:00",
+      "tag": "[全校]",
+      "matter": "語文競賽頒獎：07:50三、四、五年級、08:00一、二、六年級至活動中心集合；有禮券的學生請導師協助貼聯絡簿通知，授獎名單、禮券貼條已放置總務處班級櫃 ",
+      "short": "07:50 語文競賽頒獎",
+      "source": "(2026-12-23教師午會／教務處教學組)",
+      "url": "https://sites.google.com/mail.dyes.tyc.edu.tw/meeting/教師午會/115學年度/2026-12月份/20261223-教師午會?authuser=1"
+    },
+    {
       "due": "2026-12-25",
       "grades": [
         1,
@@ -191,6 +176,16 @@
       "matter": "行憲紀念日放假 ",
       "short": "行憲紀念日放假",
       "source": "(學校首頁行事曆)",
+      "url": null
+    },
+    {
+      "due": "2026-12-28",
+      "grades": null,
+      "date": "12/28(一)",
+      "tag": "[原紀錄未註明年級]",
+      "matter": "完成期末評量命題 ",
+      "short": "期末評量命題",
+      "source": "(115學年度行事曆／教務處)",
       "url": null
     },
     {
@@ -246,10 +241,10 @@
       ],
       "date": "12/29(二)08:30~10:30",
       "tag": "[一年級]",
-      "matter": "走讀活動 ",
-      "short": "一年級走讀",
-      "source": "(學校首頁行事曆)",
-      "url": null
+      "matter": "校園生態闖關，第二節本土語課不另調課，請本土語教師到各關協助，歡迎空堂老師到各關參與 ",
+      "short": "一年級生態闖關",
+      "source": "(2026-12-23教師午會／教務處教務主任；學校首頁行事曆)",
+      "url": "https://sites.google.com/mail.dyes.tyc.edu.tw/meeting/教師午會/115學年度/2026-12月份/20261223-教師午會?authuser=1"
     },
     {
       "due": "2026-12-30",
@@ -286,6 +281,20 @@
       "url": "https://sites.google.com/mail.dyes.tyc.edu.tw/meeting/教師午會/115學年度/2026-11月份/20261111-教師午會?authuser=1"
     },
     {
+      "due": "2026-12-31",
+      "grades": [
+        1,
+        2,
+        3
+      ],
+      "date": "12/31(四)前",
+      "tag": "[一、二、三年級]",
+      "matter": "英語師將英語歌唱比賽音樂檔(MP3)上傳雲端「115-英語歌唱比賽-各年級資料夾」，檔名改為「301-歌曲名稱」格式 ",
+      "short": "英語歌唱音樂檔",
+      "source": "(2026-12-23教師午會／教務處教務主任)",
+      "url": "https://sites.google.com/mail.dyes.tyc.edu.tw/meeting/教師午會/115學年度/2026-12月份/20261223-教師午會?authuser=1"
+    },
+    {
       "due": "2027-01-01",
       "grades": [
         1,
@@ -301,6 +310,23 @@
       "short": "元旦放假",
       "source": "(學校首頁行事曆)",
       "url": null
+    },
+    {
+      "due": "2027-01-06",
+      "grades": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "date": "2027/1/04(一)08:00~1/06(三)16:00",
+      "tag": "[各班]",
+      "matter": "下學期課後照顧班報名，導師下週協助張貼報名通知於學生聯絡簿，可轉傳班級群組 ",
+      "short": "課後照顧報名",
+      "source": "(2026-12-23教師午會／教務處教學組)",
+      "url": "https://sites.google.com/mail.dyes.tyc.edu.tw/meeting/教師午會/115學年度/2026-12月份/20261223-教師午會?authuser=1"
     },
     {
       "due": "2027-01-07",
@@ -328,6 +354,33 @@
       "short": "性平閱讀心得",
       "source": "(2026-09-23教師午會／輔導室輔導組)",
       "url": "https://sites.google.com/mail.dyes.tyc.edu.tw/meeting/教師午會/115學年度/2026-09月份/20260923-教師午會?authuser=1"
+    },
+    {
+      "due": "2027-01-08",
+      "grades": null,
+      "date": "2027/1/04(一)~1/08(五)",
+      "tag": "[原紀錄未註明年級]",
+      "matter": "下學期教科書預計送到學校、地點自然教室一，這段時間請勿到自然教室一上課 ",
+      "short": "教科書送自然教室一",
+      "source": "(2026-12-23教師午會／教務處設備組)",
+      "url": "https://sites.google.com/mail.dyes.tyc.edu.tw/meeting/教師午會/115學年度/2026-12月份/20261223-教師午會?authuser=1"
+    },
+    {
+      "due": "2027-01-08",
+      "grades": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "date": "12/24(四)~2027/1/08(五)早自習",
+      "tag": "[各班]",
+      "matter": "提醒體位追蹤名單學生（名單已寄導師公務信箱）有意願者至健康中心複測身高體重，「大有健康小達人－健康好體位」活動 ",
+      "short": "體位追蹤複測",
+      "source": "(2026-12-23教師午會／學務處健康中心)",
+      "url": "https://sites.google.com/mail.dyes.tyc.edu.tw/meeting/教師午會/115學年度/2026-12月份/20261223-教師午會?authuser=1"
     },
     {
       "due": "2027-01-13",
@@ -565,6 +618,18 @@
       "url": "https://sites.google.com/mail.dyes.tyc.edu.tw/meeting/教師午會/115學年度/2026-11月份/20261111-教師午會?authuser=1"
     },
     {
+      "due": "2027-06-03",
+      "grades": [
+        6
+      ],
+      "date": "2027/6/03(四)",
+      "tag": "[六年級]",
+      "matter": "福頭山走讀活動 ",
+      "short": "六年級走讀福頭山",
+      "source": "(2026-12-23教師午會／教務處教務主任)",
+      "url": "https://sites.google.com/mail.dyes.tyc.edu.tw/meeting/教師午會/115學年度/2026-12月份/20261223-教師午會?authuser=1"
+    },
+    {
       "due": "2027-06-30",
       "grades": null,
       "date": "2027/6月預計",
@@ -573,6 +638,16 @@
       "short": "語文競賽",
       "source": "(115.8.26校務會議／教務處教務主任)",
       "url": "https://sites.google.com/mail.dyes.tyc.edu.tw/meeting/校務會議/115學年度/115-8-26-115-1期初校務會議?authuser=1"
+    },
+    {
+      "due": "持續",
+      "grades": null,
+      "date": "持續（12/17起）",
+      "tag": "[原紀錄未註明年級]",
+      "matter": "廁所整修工程廠商進場施工，地下室停車位B03、04、16、17、21、20供廠商停車及暫放施工器具、廢棄物，提醒學生不要靠近施工圍籬 ",
+      "short": "廁所整修施工",
+      "source": "(2026-12-16教師午會／總務處總務主任)",
+      "url": "https://sites.google.com/mail.dyes.tyc.edu.tw/meeting/教師午會/115學年度/2026-12月份/20261216-教師午會?authuser=1"
     },
     {
       "due": "持續",
@@ -712,6 +787,26 @@
       "short": "學習扶助期末會議",
       "source": "(2026-12-16教師午會／輔導室輔導組)",
       "url": "https://sites.google.com/mail.dyes.tyc.edu.tw/meeting/教師午會/115學年度/2026-12月份/20261216-教師午會?authuser=1"
+    },
+    {
+      "due": "持續",
+      "grades": null,
+      "date": "持續",
+      "tag": "[科任／行政教師]",
+      "matter": "尚未參與走讀的科任教師及行政教師擇一梯次填報協助隨行意願（五年級孔廟1/14、1/15、三年級神社1/18、六年級福頭山6/03），儘量以當日無課務或該學年課務為原則，教務處再協調確認 ",
+      "short": "走讀隨行意願",
+      "source": "(2026-12-23教師午會／教務處教務主任)",
+      "url": "https://sites.google.com/mail.dyes.tyc.edu.tw/meeting/教師午會/115學年度/2026-12月份/20261223-教師午會?authuser=1"
+    },
+    {
+      "due": "持續",
+      "grades": null,
+      "date": "持續",
+      "tag": "[各學年]",
+      "matter": "各學年期末若有安排活動，請告知教務處登錄於期末活動彙整 ",
+      "short": "期末活動彙整",
+      "source": "(2026-12-23教師午會／教務處教務主任)",
+      "url": "https://sites.google.com/mail.dyes.tyc.edu.tw/meeting/教師午會/115學年度/2026-12月份/20261223-教師午會?authuser=1"
     }
   ]
 }
