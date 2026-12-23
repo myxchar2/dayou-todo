@@ -508,6 +508,8 @@ var ITEMS = [];
 var DATA_UPDATED = "";
 var PERSIST_UNTIL = "2027-07-31";
 var dataState = "loading"; /* loading／ready／error */
+var lastDataLoad = 0; /* 上次成功讀到資料檔的時間（毫秒） */
+var dataRefreshing = false;
 var LABELS = ["全","一","二","三","四","五","六"];
 /* 底部年級篩選（全一二三四五六）也記在訪客自己的瀏覽器，
    下次開啟自動套用上次選的年級；第一次（或存的值不合法）預設「全」。 */
@@ -2054,28 +2056,48 @@ function applyData(data){
     : "共 " + ITEMS.length + " 項。";
   return true;
 }
-function loadData(retry){
-  dataState = "loading";
-  render();
-  if (!window.fetch){
-    dataState = "error";
+function loadData(retry, silent){
+  /* silent（回到前景自動更新）：不顯示載入中、不清空畫面，
+     抓到新資料才重畫；失敗就保留舊資料，不跳錯誤卡。 */
+  if (dataRefreshing) return;
+  if (!silent){
+    dataState = "loading";
     render();
+  }
+  if (!window.fetch){
+    if (!silent){ dataState = "error"; render(); }
     return;
   }
+  dataRefreshing = true;
   fetch(DATA_URL, { cache: retry ? "reload" : "no-cache" }).then(function(res){
     if (!res.ok) throw new Error("HTTP " + res.status);
     return res.json();
   }).then(function(data){
     if (!applyData(data)) throw new Error("資料格式不符");
     dataState = "ready";
+    lastDataLoad = Date.now();
     storeExpired(taipeiToday());
     pruneHidden();
     render();
   }).catch(function(){
-    dataState = "error";
-    render();
+    if (!silent){ dataState = "error"; render(); }
+  }).then(function(){
+    dataRefreshing = false;
   });
 }
+/* 回到前景就檢查更新（使用者2026-12-23指定）：切回本頁時，
+   距上次成功讀取超過30分鐘就安靜重讀資料檔；
+   有對話框開著（新增／編輯／確認）時跳過，避免打擾操作。 */
+document.addEventListener("visibilitychange", function(){
+  if (document.visibilityState !== "visible") return;
+  if (!lastDataLoad || Date.now() - lastDataLoad < 30 * 60 * 1000) return;
+  var dialogs = ["addDialog", "editDialog", "resetConfirm", "deleteConfirm"];
+  for (var i = 0; i < dialogs.length; i++){
+    var el = document.getElementById(dialogs[i]);
+    if (el && !el.hidden) return;
+  }
+  loadData(false, true);
+});
 function render(){
   var today = taipeiToday();
   /* 手機版（900px以下）不顯示檢視選項、固定分段清單，卡片跟隨
