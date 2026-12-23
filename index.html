@@ -1565,7 +1565,10 @@ function makeCard(entry, today, inMini, collapsible){
       var link = document.createElement("a");
       link.className = "inline-link";
       link.href = part;
-      link.target = "_top";
+      /* 事項內連結（填報表單等）開新視窗，不離開待辦頁
+         （使用者2026-12-23指定）；出處連結維持同分頁。 */
+      link.target = "_blank";
+      link.rel = "noopener";
       link.textContent = part;
       row2.appendChild(link);
     } else {
