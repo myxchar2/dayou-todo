@@ -322,6 +322,9 @@
   .confirm-ok{border:1px solid var(--accent);background:var(--accent);color:#ffffff}
   .confirm-actions button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .confirm-actions .spacer{flex:1}
+  .confirm-box p.export-note{margin:0 0 12px;font-size:15px;font-weight:400;line-height:1.65;color:var(--ink)}
+  .confirm-actions button:disabled{opacity:.45;cursor:default}
+  .export-note strong{color:var(--accent)}
   /* 個人編輯／拖曳（test 版新功能）：只影響這台裝置，不寫回資料檔 */
   .card,.mini{-webkit-touch-callout:none}
   .mini-head{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -408,6 +411,7 @@
     </div>
     <div class="tool-group hidden-tools" role="group" aria-label="核選隱藏">
       <button type="button" id="addCustom">＋新增</button>
+      <button type="button" id="exportIcs">匯出</button>
       <button type="button" id="toggleHidden" aria-pressed="false">顯示隱藏</button>
       <button type="button" id="resetHidden">重置</button>
     </div>
@@ -487,6 +491,19 @@
     <div class="confirm-actions">
       <button type="button" class="confirm-cancel" id="resetCancel">取消</button>
       <button type="button" class="confirm-ok" id="resetOk">確定</button>
+    </div>
+  </div>
+</div>
+<div class="confirm-backdrop" id="exportDialog" hidden>
+  <div class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="exportDialogTitle">
+    <p id="exportDialogTitle">匯出到 Google 日曆</p>
+    <p class="export-note" id="exportSummary"></p>
+    <p class="export-note">下載後到 Google 日曆「設定 → 匯入及匯出 → 匯入」選這個檔案即可。</p>
+    <p class="export-note"><strong>注意：</strong>匯到同一個 Google 日曆會更新、不會重複；建議固定匯到專用日曆（例如「大有待辦」）。待辦日期或內容改過、或已刪除的舊項目可能殘留，刪掉專用日曆再重匯即可清除。</p>
+    <p class="export-note">若在 LINE 內建瀏覽器下載失敗，請改用 Chrome 或 Safari 開啟本頁再匯出。</p>
+    <div class="confirm-actions">
+      <button type="button" class="confirm-cancel" id="exportCancel">取消</button>
+      <button type="button" class="confirm-ok" id="exportOk">下載 .ics</button>
     </div>
   </div>
 </div>
@@ -2004,6 +2021,167 @@ function renderCalendar(list, entries, today, weekCount, tutorials){
     appendTutorials(list, tutorials, persistent.length > 0, true);
   }
 }
+
+/* 匯出 .ics（Google 日曆可匯入；使用者2026-12-24指定規格）：
+   - 範圍跟年級篩選走（選年級只匯該年級＋共用項目，選「全」全匯），
+     已勾選隱藏、已過期不匯；自訂待辦與個人編輯照個人化後匯出。
+   - 持續／待通過（無日期）不匯出，匯出前提示略過幾項。
+   - 簡短標題→SUMMARY；詳細內容＋[年級標籤]＋(出處)＋出處連結
+     →DESCRIPTION（[原紀錄未註明年級]顯示為[全校]，同網頁與複製）。
+   - 有時間照時間（TZID=Asia/Taipei，只有開始時間者以1小時計）；
+     只有日期為全天；跨日全天跨期間（DTEND 為結束日隔天）；
+     以「、」列多次日期者各次一筆、只匯今天起的場次；不加提醒。 */
+function exportSelection(){
+  var today = taipeiToday();
+  var entries = [], skippedPersistent = 0;
+  allItems().forEach(function(item){
+    if (current !== 0 && item.grades && item.grades.indexOf(current) === -1) return;
+    var id = entryId(item);
+    if (hiddenIds[id]) return;
+    if (item.due === "持續" || item.due === "待通過"){
+      if (dayDiff(today, effectiveDue(item)) >= 0) skippedPersistent++;
+      return;
+    }
+    if (overdueDays(item, today) > 0) return;
+    entries.push({ item: item, id: id });
+  });
+  entries.sort(function(a, b){
+    var da = anchorDate(a.item, today), db = anchorDate(b.item, today);
+    if (da !== db) return da < db ? -1 : 1;
+    return a.item.due < b.item.due ? -1 : (a.item.due > b.item.due ? 1 : 0);
+  });
+  return { entries: entries, skippedPersistent: skippedPersistent, today: today };
+}
+/* 一項待辦展開成幾筆日曆事件（多次日期各一筆）：
+   回傳 [{start, end, time, timeEnd}]，time 空字串＝全天，
+   全天 end 為結束日隔天（iCalendar 慣例）。 */
+function exportEventsFor(item, today){
+  var dates = parseItemDates(item);
+  var times = itemTimes(item);
+  function oneDay(iso){
+    if (!times.time) return { start: iso, end: addDays(iso, 1), time: "", timeEnd: "" };
+    var endIso = iso, endTime = times.timeEnd;
+    if (!endTime || endTime <= times.time){
+      /* 只有開始時間以1小時計；結束不晚於開始視為跨午夜。 */
+      var mins = (+times.time.slice(0, 2)) * 60 + (+times.time.slice(3, 5)) +
+        (endTime ? 0 : 60);
+      if (endTime){
+        endIso = addDays(iso, 1);
+      } else {
+        if (mins >= 1440){ endIso = addDays(iso, 1); mins -= 1440; }
+        endTime = (mins < 600 ? "0" : "") + Math.floor(mins / 60) + ":" +
+          (mins % 60 < 10 ? "0" : "") + (mins % 60);
+      }
+    }
+    return { start: iso, end: endIso, time: times.time, timeEnd: endTime };
+  }
+  if (dates.length > 1 && item.date.indexOf("、") !== -1){
+    var future = dates.filter(function(d){ return d >= today; });
+    if (!future.length) future = [item.due];
+    return future.map(oneDay);
+  }
+  /* 跨日（日期文字含 ~ 且開始日在到期日前），或「該週」整週事項：
+     全天跨期間，即使日期文字另有每日時間也照跨日全天匯出。 */
+  if (dates.length && dates[0] < item.due &&
+      (item.date.indexOf("~") !== -1 || item.date.indexOf("該週") !== -1)){
+    return [{ start: dates[0], end: addDays(item.due, 1), time: "", timeEnd: "" }];
+  }
+  return [oneDay(dates.length ? dates[0] : item.due)];
+}
+function icsEscape(text){
+  return String(text).replace(/\\/g, "\\\\").replace(/;/g, "\\;")
+    .replace(/,/g, "\\,").replace(/\r\n|\r|\n/g, "\\n");
+}
+function utf8ByteLen(ch){
+  var c = ch.codePointAt(0);
+  return c < 0x80 ? 1 : (c < 0x800 ? 2 : (c < 0x10000 ? 3 : 4));
+}
+/* 長行折行：每行不超過75 octets，續行以一個空格開頭，
+   逐字元累計 UTF-8 位元組數，不切斷中文字或代理對。 */
+function icsFold(line){
+  var out = [], cur = "", bytes = 0;
+  for (var i = 0; i < line.length; i++){
+    var ch = line[i];
+    var code = line.charCodeAt(i);
+    if (code >= 0xD800 && code <= 0xDBFF && i + 1 < line.length){
+      ch = line.slice(i, i + 2); i++;
+    }
+    var n = utf8ByteLen(ch);
+    if (bytes + n > 75){
+      out.push(cur);
+      cur = " " + ch;
+      bytes = 1 + n;
+    } else {
+      cur += ch;
+      bytes += n;
+    }
+  }
+  out.push(cur);
+  return out;
+}
+function icsStamp(){
+  var d = new Date();
+  function p(n){ return (n < 10 ? "0" : "") + n; }
+  return d.getUTCFullYear() + p(d.getUTCMonth() + 1) + p(d.getUTCDate()) +
+    "T" + p(d.getUTCHours()) + p(d.getUTCMinutes()) + p(d.getUTCSeconds()) + "Z";
+}
+function buildIcs(selection){
+  var lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//dayou-todo//大有國小待辦事項//ZH",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    "X-WR-CALNAME:大有國小待辦事項",
+    "X-WR-TIMEZONE:Asia/Taipei",
+    "BEGIN:VTIMEZONE",
+    "TZID:Asia/Taipei",
+    "BEGIN:STANDARD",
+    "DTSTART:19700101T000000",
+    "TZOFFSETFROM:+0800",
+    "TZOFFSETTO:+0800",
+    "TZNAME:CST",
+    "END:STANDARD",
+    "END:VTIMEZONE"
+  ];
+  var stamp = icsStamp();
+  selection.entries.forEach(function(entry){
+    var item = entry.item;
+    var desc = matterText(item) + "\n" + displayTag(item) + " " + item.source +
+      (item.url ? "\n" + item.url : "");
+    exportEventsFor(item, selection.today).forEach(function(ev, idx){
+      lines.push("BEGIN:VEVENT");
+      lines.push("UID:" + entry.id + (idx ? "-" + ev.start.replace(/-/g, "") : "") +
+        "@dayou-todo.myxchar2.github.io");
+      lines.push("DTSTAMP:" + stamp);
+      lines.push("SUMMARY:" + icsEscape(shortTitle(item)));
+      lines.push("DESCRIPTION:" + icsEscape(desc));
+      if (ev.time){
+        lines.push("DTSTART;TZID=Asia/Taipei:" + ev.start.replace(/-/g, "") +
+          "T" + ev.time.replace(":", "") + "00");
+        lines.push("DTEND;TZID=Asia/Taipei:" + ev.end.replace(/-/g, "") +
+          "T" + ev.timeEnd.replace(":", "") + "00");
+      } else {
+        lines.push("DTSTART;VALUE=DATE:" + ev.start.replace(/-/g, ""));
+        lines.push("DTEND;VALUE=DATE:" + ev.end.replace(/-/g, ""));
+      }
+      lines.push("END:VEVENT");
+    });
+  });
+  lines.push("END:VCALENDAR");
+  var folded = [];
+  lines.forEach(function(line){
+    icsFold(line).forEach(function(l){ folded.push(l); });
+  });
+  return folded.join("\r\n") + "\r\n";
+}
+function exportEventCount(selection){
+  var n = 0;
+  selection.entries.forEach(function(entry){
+    n += exportEventsFor(entry.item, selection.today).length;
+  });
+  return n;
+}
 /* 資料載入：讀 DATA_URL 的 JSON 後呈現；讀不到或格式不符時顯示
    友善提示與「重新載入」按鍵，不顯示空白頁，也不清除訪客已存的
    勾選隱藏狀態（自動清理只在資料成功載入後執行）。 */
@@ -2094,7 +2272,7 @@ function loadData(retry, silent){
 document.addEventListener("visibilitychange", function(){
   if (document.visibilityState !== "visible") return;
   if (!lastDataLoad || Date.now() - lastDataLoad < 30 * 60 * 1000) return;
-  var dialogs = ["addDialog", "editDialog", "resetConfirm", "deleteConfirm"];
+  var dialogs = ["addDialog", "editDialog", "resetConfirm", "deleteConfirm", "exportDialog"];
   for (var i = 0; i < dialogs.length; i++){
     var el = document.getElementById(dialogs[i]);
     if (el && !el.hidden) return;
@@ -2419,6 +2597,62 @@ function setExpandMobile(all){
   });
   document.addEventListener("keydown", function(ev){
     if (ev.key === "Escape" && !deleteConfirm.hidden) closeDeleteConfirm();
+  });
+
+  /* 「匯出」：先跳確認說明（匯出幾項、略過持續幾項、同日曆重匯
+     更新不重複），確認才以 Blob 下載 .ics；下載失敗給提示改用外部瀏覽器。 */
+  var exportDialog = document.getElementById("exportDialog");
+  var exportButton = document.getElementById("exportIcs");
+  var pendingExport = null;
+  function closeExportDialog(){
+    exportDialog.hidden = true;
+    pendingExport = null;
+    exportButton.focus();
+  }
+  exportButton.addEventListener("click", function(){
+    if (dataState !== "ready"){
+      showToast("待辦資料尚未載入完成，請稍後再匯出。");
+      return;
+    }
+    pendingExport = exportSelection();
+    var scope = current === 0 ? "全部年級" : LABELS[current] + "年級（含全校共用項目）";
+    document.getElementById("exportSummary").textContent =
+      "將匯出" + scope + "共 " + exportEventCount(pendingExport) + " 項待辦" +
+      "（已隱藏、已過期不匯出" +
+      (pendingExport.skippedPersistent
+        ? "；持續／待通過 " + pendingExport.skippedPersistent + " 項沒有日期，略過不匯出"
+        : "") + "）。";
+    document.getElementById("exportOk").disabled =
+      pendingExport.entries.length === 0;
+    exportDialog.hidden = false;
+    document.getElementById("exportCancel").focus();
+  });
+  document.getElementById("exportCancel").addEventListener("click", closeExportDialog);
+  document.getElementById("exportOk").addEventListener("click", function(){
+    if (!pendingExport || !pendingExport.entries.length) return;
+    var filename = "大有待辦-" + taipeiToday().replace(/-/g, "") + ".ics";
+    try {
+      var blob = new Blob([buildIcs(pendingExport)],
+        { type: "text/calendar;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+      closeExportDialog();
+      showToast("已下載 " + filename + "，請到 Google 日曆匯入。");
+    } catch (e) {
+      showToast("下載失敗，請改用 Chrome 或 Safari 開啟本頁再匯出。");
+    }
+  });
+  exportDialog.addEventListener("click", function(ev){
+    if (ev.target === exportDialog) closeExportDialog();
+  });
+  document.addEventListener("keydown", function(ev){
+    if (ev.key === "Escape" && !exportDialog.hidden) closeExportDialog();
   });
   var row = document.getElementById("filters");
   LABELS.forEach(function(label, i){
