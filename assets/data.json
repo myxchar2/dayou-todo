@@ -1,6 +1,6 @@
 {
  "_說明": "大有國小待辦事項資料檔。updated 為資料整理日期；persistUntil 為持續／待通過項目保留期限；items 每項欄位：due 到期日（YYYY-MM-DD，或 持續／待通過）、grades 適用年級陣列（原紀錄未註明年級填 null）、date 顯示日期（含星期）、tag 年級標籤、matter 事項內容、short 週曆短標題（新增待辦時一併填）、source 出處、url 出處連結（無連結填 null）。",
- "updated": "2026-12-23",
+ "updated": "2026-12-24",
  "persistUntil": "2027-07-31",
  "items": [
   {
@@ -803,7 +803,7 @@
    "grades": null,
    "date": "持續",
    "tag": "[各學年]",
-   "matter": "各學年期末若有安排活動，請告知教務處登錄於期末活動彙整 https://reurl.cc/Gg6q8y ",
+   "matter": "各學年期末若有安排活動，請告知教務處登錄於期末活動彙整 https://docs.google.com/document/d/1Dvwu-j4ycYNKF15S0fEb0kRNtzLbMlSy/edit?usp=sharing&ouid=101735261498667832578&rtpof=true&sd=true ",
    "short": "期末活動彙整",
    "source": "(2026-12-23教師午會／教務處教務主任)",
    "url": "https://sites.google.com/mail.dyes.tyc.edu.tw/meeting/教師午會/115學年度/2026-12月份/20261223-教師午會?authuser=1"
