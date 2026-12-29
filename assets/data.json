@@ -1,25 +1,8 @@
 {
  "_說明": "大有國小待辦事項資料檔。updated 為資料整理日期；persistUntil 為持續／待通過項目保留期限；items 每項欄位：due 到期日（YYYY-MM-DD，或 持續／待通過）、grades 適用年級陣列（原紀錄未註明年級填 null）、date 顯示日期（含星期）、tag 年級標籤、matter 事項內容、short 週曆短標題（新增待辦時一併填）、source 出處、url 出處連結（無連結填 null）。",
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "persistUntil": "2027-07-31",
  "items": [
-  {
-   "due": "2026-12-23",
-   "grades": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6
-   ],
-   "date": "12/23(三) 13:30~14:30",
-   "tag": "[全校教師]",
-   "matter": "教師輔導研習：校園自殺防治／易筋經情緒釋放講座，自然教室二，請上網報名（研習編號E00016-261100002），穿寬鬆方便活動服裝 ",
-   "short": "教師輔導研習",
-   "source": "(2026-12-16教師午會／輔導室輔導主任)",
-   "url": "https://sites.google.com/mail.dyes.tyc.edu.tw/meeting/教師午會/115學年度/2026-12月份/20261216-教師午會?authuser=1"
-  },
   {
    "due": "2026-12-24",
    "grades": [
@@ -488,6 +471,18 @@
    "short": "期末才藝發表",
    "source": "(學校首頁行事曆)",
    "url": null
+  },
+  {
+   "due": "2027-01-19",
+   "grades": [
+    3
+   ],
+   "date": "2027/1/19(二)第5-6節",
+   "tag": "[三年級]",
+   "matter": "環境影展",
+   "short": "三年級環境影展",
+   "source": "(期末活動彙整，使用者2026-12-30提供截圖)",
+   "url": "https://docs.google.com/document/d/1Dvwu-j4ycYNKF15S0fEb0kRNtzLbMlSy/edit?usp=sharing&ouid=101735261498667832578&rtpof=true&sd=true"
   },
   {
    "due": "2027-01-20",
